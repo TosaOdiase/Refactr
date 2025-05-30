@@ -1,0 +1,1 @@
+// Placeholder for image-cropper/route.ts

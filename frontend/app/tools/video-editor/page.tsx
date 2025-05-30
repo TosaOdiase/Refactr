@@ -1,0 +1,1 @@
+// Placeholder for video-editor/page.tsx
