@@ -1,1 +1,2 @@
-// Placeholder for next.config.js
+// Next.js config
+module.exports = { reactStrictMode: true };

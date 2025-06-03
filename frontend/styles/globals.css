@@ -1,1 +1,26 @@
-// Placeholder for globals.css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-primary: #3E3E3E;
+    --color-secondary: #F5F5F5;
+    --color-tertiary: #E0E0E0;
+    --color-quaternary: #C0C0C0;
+    --color-quinary: #A0A0A0;
+    --font-family: 'Readex Pro', sans-serif;
+}
+
+html, body {
+    height: 100%;
+}
+
+html,body {
+    font-family: var(--font-family);
+}
+
+html,h1 {
+    font-family: var(--font-family);
+    color: var(--color-primary);
+}
+

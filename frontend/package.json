@@ -1,0 +1,32 @@
+{
+  "name": "refactr-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.4.21",
+    "mammoth": "^1.6.0",
+    "next": "13.4.10",
+    "pdfjs-dist": "^3.9.179",
+    "postcss": "^8.5.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-dropzone": "^14.2.3",
+    "react-easy-crop": "^5.1.1",
+    "react-hook-form": "^7.45.0",
+    "react-native-web": "~0.19.13",
+    "shadcn-ui": "latest",
+    "tailwindcss": "^3.4.17",
+    "zod": "^3.22.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.39.0",
+    "eslint-config-next": "^13.4.10",
+    "prettier": "^2.8.8",
+    "typescript": "^5.0.4"
+  }
+}

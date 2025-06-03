@@ -1,1 +1,4 @@
-// Placeholder for .prettierrc
+{
+  "semi": true,
+  "singleQuote": true
+}

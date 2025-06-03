@@ -1,1 +1,2 @@
-// Placeholder for index.ts
+// Shared types
+export type FileType = 'image' | 'document' | 'video';
