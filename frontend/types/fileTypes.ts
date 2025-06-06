@@ -13,4 +13,5 @@ export interface UploadedFile {
   previewUrl?: string;
   status?: 'pending' | 'uploading' | 'uploaded' | 'converting' | 'done' | 'error';
   error?: string;
+  iconType: 'image' | 'video' | 'document'; // icon type for UI
 }

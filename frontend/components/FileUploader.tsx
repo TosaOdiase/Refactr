@@ -78,7 +78,11 @@ export default function FileUploader({ onFilesSelected }: FileUploaderProps) {
       }
       const extension = file.name.split('.').pop() || '';
       const isImage = file.type.startsWith('image/');
+      const isVideo = file.type.startsWith('video/');
       const previewUrl = isImage ? URL.createObjectURL(file) : undefined;
+      let iconType: 'image' | 'video' | 'document' = 'document';
+      if (isImage) iconType = 'image';
+      else if (isVideo) iconType = 'video';
       validFiles.push({
         id: uuidv4(),
         fileType: file.type,
@@ -89,6 +93,7 @@ export default function FileUploader({ onFilesSelected }: FileUploaderProps) {
         originalFile: file,
         previewUrl,
         status: 'pending',
+        iconType,
       });
     });
     if (oversizedFiles.length > 0) {
@@ -126,7 +131,7 @@ export default function FileUploader({ onFilesSelected }: FileUploaderProps) {
 
   return (
     <>
-      {/* Full-screen light gray background when dragging */}
+      {/* Full-screen light gray background and drop target when dragging */}
       {isDragging && (
         <div
           style={{
@@ -137,10 +142,13 @@ export default function FileUploader({ onFilesSelected }: FileUploaderProps) {
             height: '100vh',
             background: '#fafbfc', // very light gray
             opacity: 1,
-            zIndex: 10,
-            pointerEvents: 'none', // allow clicks to pass through
+            zIndex: 30,
+            pointerEvents: 'all',
             transition: 'background 0.2s',
           }}
+          onDrop={handleDrop}
+          onDragOver={e => { e.preventDefault(); }}
+          onDragLeave={e => { setIsDragging(false); }}
         />
       )}
       {/* Hidden file input */}
@@ -155,23 +163,17 @@ export default function FileUploader({ onFilesSelected }: FileUploaderProps) {
       <div
         className="flex flex-col items-center justify-center"
         style={{
-          background: 'transparent',
+          background: isDragging ? '#fafbfc' : 'transparent',
           transition: 'background 0.2s',
           position: 'relative',
-          zIndex: 20, // above the gray background
+          zIndex: 20,
         }}
-        onDrop={handleDrop}
-        onDragOver={e => { e.preventDefault(); if (!isDragging) setIsDragging(true); }}
-        onDragLeave={e => { if (e.target === e.currentTarget) setIsDragging(false); }}
       >
         <button
           type="button"
-          className="flex items-center justify-center w-10 h-10 rounded-full mt-2 pb-1.5"
+          className="flex items-center justify-center w-10 h-10 rounded-full mt-2 pb-1.5 bg-blue-500 border  text-white"
           style={{
-            backgroundColor: 'var(--color-tertiary)',
-            color: 'var(--color-primary)',
             fontSize: '2rem',
-            border: 'none',
             cursor: 'pointer',
             transition: 'background-color 0.3s ease',
             zIndex: 50,
