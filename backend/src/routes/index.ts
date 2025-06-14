@@ -1,5 +1,9 @@
-// Placeholder for route handlers
+import express from 'express';
+import imageConverterRouter from './image-converter';
 
-export default function routesPlaceholder() {
-  // TODO: Implement route handlers
-} 
+const app = express();
+
+app.use(express.json());
+app.use('/api', imageConverterRouter);
+
+export default app;
