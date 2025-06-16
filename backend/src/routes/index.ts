@@ -1,9 +1,10 @@
 import express from 'express';
-import imageConverterRouter from './image-converter';
+import imageRoutes from './image';
+import documentRoutes from './document';
 
-const app = express();
+const router = express.Router();
 
-app.use(express.json());
-app.use('/api', imageConverterRouter);
+router.use('/image', imageRoutes);
+router.use('/document', documentRoutes);
 
-export default app;
+export default router;

@@ -1,16 +1,18 @@
-import express, { Request, Response } from 'express';
-import imageConverterRouter from './routes/image-converter'; 
+import express from 'express';
+import routes from './routes/index';
+import { errorHandler} from './middleware/errorHandler';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(express.json());
-app.use('/api', imageConverterRouter); 
+app.use('/api', routes); // Use the routes defined in the routes directory
+app.use(errorHandler); // Use the error handler middleware if need be
 
-app.get('/', (_req: Request, res: Response) => {
-  res.send('Hello from backend!');
+app.get('/', (_req, res) => {
+  res.send('Refactr backend is running!'); 
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server is running on http://localhost:${PORT}`);
 });
