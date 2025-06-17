@@ -24,7 +24,51 @@ html,h1 {
     color: var(--color-primary);
 }
 
+/* Hide scrollbar by default */
+.fixed.grid::-webkit-scrollbar {
+  width: 0;
+  background: transparent;
+}
 
+/* Show scrollbar on hover */
+.show-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.show-scrollbar::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+.show-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Hide scrollbar by default */
+.preview-scroll-grid {
+  padding-right: 0.5rem;
+  margin-right: -0.5rem;
+  overflow-y: overlay;
+}
+.preview-scroll-grid::-webkit-scrollbar {
+  width: 0 !important;
+  background: transparent;
+}
+
+/* Show scrollbar on hover */
+.preview-scroll-grid:hover::-webkit-scrollbar {
+  width: 8px !important;
+}
+
+/* Thumb styling */
+.preview-scroll-grid::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 8px;
+  min-height: 40px;
+}
+
+/* Track styling */
+.preview-scroll-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
 
 @layer base {
   :root {
@@ -81,8 +125,6 @@ html,h1 {
         --chart-5: 340 75% 55%;
     }
 }
-
-
 
 @layer base {
   * {

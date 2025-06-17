@@ -1,0 +1,17 @@
+{
+    "name": "refactr-hooks",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+      "prepare": "husky install"
+    },
+    "lint-staged": {
+      "*.{js,jsx,ts,tsx}": "prettier --write"
+    },
+    "devDependencies": {
+      "husky": "^9.0.0",
+      "lint-staged": "^15.2.0",
+      "prettier": "^3.2.5"
+    }
+  }
+  

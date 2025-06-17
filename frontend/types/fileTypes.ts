@@ -1,6 +1,3 @@
-// Shared types
-export type FileType = 'image' | 'document' | 'video';
-
 // Types for uploaded files
 export interface UploadedFile {
   id: string; // unique identifier
@@ -11,7 +8,13 @@ export interface UploadedFile {
   extension: string;
   originalFile: File;
   previewUrl?: string;
-  status?: 'pending' | 'uploading' | 'uploaded' | 'converting' | 'done' | 'error';
+  status?:
+    | 'pending'
+    | 'uploading'
+    | 'uploaded'
+    | 'converting'
+    | 'done'
+    | 'error';
   error?: string;
   iconType: 'image' | 'video' | 'document'; // icon type for UI
 }

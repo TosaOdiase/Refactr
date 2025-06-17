@@ -1,14 +1,15 @@
-import * as React from "react"
-import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import * as React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export function Carousel({ children }: { children: React.ReactNode }) {
-  const [selectedIndex, setSelectedIndex] = React.useState(0)
-  const count = React.Children.count(children)
+  const [selectedIndex, setSelectedIndex] = React.useState(0);
+  const count = React.Children.count(children);
 
-  const scrollPrev = () => setSelectedIndex((idx) => Math.max(idx - 1, 0))
-  const scrollNext = () => setSelectedIndex((idx) => Math.min(idx + 1, count - 1))
-  const goTo = (idx: number) => setSelectedIndex(idx)
+  const scrollPrev = () => setSelectedIndex((idx) => Math.max(idx - 1, 0));
+  const scrollNext = () =>
+    setSelectedIndex((idx) => Math.min(idx + 1, count - 1));
+  const goTo = (idx: number) => setSelectedIndex(idx);
 
   return (
     <div className="relative flex flex-col items-center">
@@ -58,7 +59,9 @@ export function Carousel({ children }: { children: React.ReactNode }) {
         {Array.from({ length: count }).map((_, idx) => (
           <button
             key={idx}
-            className={`w-2 h-2 rounded-full ${selectedIndex === idx ? 'bg-blue-500' : 'bg-blue-300'}`}
+            className={`w-2 h-2 rounded-full ${
+              selectedIndex === idx ? 'bg-primary' : 'bg-gray-300'
+            }`}
             onClick={() => goTo(idx)}
             aria-label={`Go to slide ${idx + 1}`}
             type="button"
@@ -66,5 +69,5 @@ export function Carousel({ children }: { children: React.ReactNode }) {
         ))}
       </div>
     </div>
-  )
-} 
+  );
+}
