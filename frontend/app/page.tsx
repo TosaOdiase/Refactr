@@ -20,6 +20,8 @@ import {
   ArrowLeft,
   Minimize2,
   Maximize2,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { cn } from '@/components/ui/shadowCn';
 import { buttonVariants } from '@/components/ui/button';
@@ -27,6 +29,8 @@ import { AddFileButton } from '../components/buttons/addFileButton';
 import { PreviewCardButtons } from '../components/ui/previewCardButtons';
 import PreviewView from '../components/preview/PreviewView';
 import ConvertedView from '../components/preview/ConvertedView';
+import PreviewCardGrid from '../components/preview/PreviewCardGrid';
+import FileCardCarousel from '../components/page/FileCardCarousel';
 
 export default function Home() {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
@@ -41,6 +45,12 @@ export default function Home() {
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [editingConvertedName, setEditingConvertedName] = useState(false);
   const [convertedName, setConvertedName] = useState('');
+  const [readyToConvertCards, setReadyToConvertCards] = useState<Set<string>>(
+    new Set()
+  );
+  const [previewsLoaded, setPreviewsLoaded] = useState<Record<string, boolean>>(
+    {}
+  );
 
   // Ref for FileUploader
   const fileUploaderRef = React.useRef<FileUploaderHandle>(null);
@@ -55,6 +65,19 @@ export default function Home() {
       setPreviewingCard(null);
     }
   }, [isApplying, uploadedFiles]);
+
+  // Preload preview URLs for all uploaded files
+  useEffect(() => {
+    uploadedFiles.forEach((file) => {
+      if (!file.previewUrl || previewsLoaded[file.id]) return;
+      const img = new window.Image();
+      img.onload = () =>
+        setPreviewsLoaded((prev) => ({ ...prev, [file.id]: true }));
+      img.onerror = () =>
+        setPreviewsLoaded((prev) => ({ ...prev, [file.id]: true }));
+      img.src = file.previewUrl;
+    });
+  }, [uploadedFiles, previewsLoaded]);
 
   const handleFilesSelected = (files: UploadedFile[]) => {
     setUploadedFiles((prev) => {
@@ -127,6 +150,14 @@ export default function Home() {
   const allToolsSelected =
     uploadedFiles.length > 0 && uploadedFiles.every((f) => selectedTools[f.id]);
 
+  // Extract extension from selectedTool (e.g., 'convert:pdf' => 'pdf')
+  function getConvertedExtension(selectedTool: string | null | undefined) {
+    if (selectedTool && selectedTool.startsWith('convert:')) {
+      return selectedTool.split(':')[1] || 'pdf';
+    }
+    return 'pdf';
+  }
+
   return (
     <div
       onDrop={onDrop}
@@ -134,7 +165,7 @@ export default function Home() {
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
       className={cn(
-        'flex flex-col items-center justify-center min-h-screen transition-colors duration-200',
+        'flex flex-col items-center justify-center min-h-screen w-full transition-colors duration-200',
         isDragging ? 'bg-gray-100' : 'bg-white'
       )}
     >
@@ -146,7 +177,7 @@ export default function Home() {
       {!cardEnabled && (
         <>
           <h1
-            className="font-readex text-7xl font-bold mb-8 mt-10 text-primary"
+            className="font-readex text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-8 mt-10 text-primary text-center px-2"
             style={{ zIndex: 100 }}
           >
             Drop your file to transform it
@@ -162,7 +193,7 @@ export default function Home() {
       {cardEnabled && (
         <div
           className={cn(
-            'w-full flex flex-col items-center gap-4 px-4 mt-24 py-8 transition-colors duration-200',
+            'w-full flex flex-col items-center gap-4 px-2 sm:px-4 md:px-8 mt-10 md:mt-24 py-4 md:py-8 transition-colors duration-200',
             isDragging ? 'bg-gray-100' : 'bg-white'
           )}
         >
@@ -182,12 +213,15 @@ export default function Home() {
                       stiffness: 180,
                       damping: 22,
                     }}
-                    className="flex-shrink-0 px-2"
+                    className="flex-shrink-0 px-1 sm:px-2"
                   >
                     <FileCard
                       className={cn(
                         'transition-all duration-200 rounded-2xl shadow-lg flex flex-col justify-between bg-white mx-auto',
-                        isExpanded ? 'w-[25rem]' : 'w-[20rem] min-h-96'
+                        isExpanded
+                          ? 'w-full max-w-lg min-w-0'
+                          : 'w-full max-w-xs min-w-0 min-h-80 sm:min-h-96',
+                        'sm:w-[20rem] md:w-[22rem] lg:w-[25rem]'
                       )}
                     >
                       <CardHeader className="relative px-4 pt-4 pb-2 flex flex-col items-center">
@@ -242,69 +276,19 @@ export default function Home() {
               })}
             </Carousel>
           ) : (
-            <div
-              className={cn(
-                uploadedFiles.length === 1
-                  ? 'fixed top-40 mt-20 left-10 z-50 grid grid-cols-1'
-                  : 'fixed top-40 mt-20 left-10 z-50 grid grid-cols-2 gap-x-4 gap-y-4',
-                uploadedFiles.length > 4 &&
-                  'preview-scroll-grid max-h-[440px] overflow-y-scroll'
-              )}
-            >
-              {uploadedFiles.map((file, idx) => {
-                const isSingle = uploadedFiles.length === 1;
-                const isPreview = previewingCard === file.id;
-                return (
-                  <motion.div
-                    key={file.id}
-                    initial={{ scale: 1, x: 0, y: 0, opacity: 1 }}
-                    animate={{
-                      scale: 0.9,
-                      x: 0,
-                      y: 0,
-                      opacity: 1,
-                    }}
-                    transition={{
-                      duration: 0.6,
-                      type: 'spring',
-                      stiffness: 120,
-                      damping: 18,
-                    }}
-                  >
-                    {isPreview ? (
-                      <div
-                        className={
-                          isSingle
-                            ? 'w-[260px] h-[320px] bg-primary rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.07)] flex items-center justify-center cursor-pointer'
-                            : 'w-[175px] h-[200px] bg-primary rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.07)] flex items-center justify-center cursor-pointer'
-                        }
-                        onClick={() => !isSingle && setPreviewingCard(null)}
-                      >
-                        <Eye
-                          className={
-                            isSingle
-                              ? 'w-24 h-24 text-white'
-                              : 'w-16 h-16 text-white'
-                          }
-                        />
-                      </div>
-                    ) : (
-                      <div onClick={() => setPreviewingCard(file.id)}>
-                        <PreviewCardButtons
-                          extension={getFileExtension(file)}
-                          order={idx + 1}
-                          selectedTool={selectedTools[file.id] || null}
-                        />
-                      </div>
-                    )}
-                  </motion.div>
-                );
-              })}
-            </div>
+            <PreviewCardGrid
+              uploadedFiles={uploadedFiles}
+              readyToConvertCards={readyToConvertCards}
+              setReadyToConvertCards={setReadyToConvertCards}
+              selectedTools={selectedTools}
+              previewingCard={previewingCard}
+              setPreviewingCard={setPreviewingCard}
+              getFileExtension={getFileExtension}
+            />
           )}
           {/* Buttons row */}
           {!isApplying ? (
-            <div className="flex items-center justify-center gap-4 ml-10 mt-2 mb-4">
+            <div className="flex items-center justify-center gap-4 ml-0 sm:ml-10 mt-2 mb-4 flex-wrap w-full">
               {uploadedFiles.length > 0 && (
                 <AddFileButton
                   onClick={() => fileUploaderRef.current?.openFileDialog()}
@@ -315,7 +299,7 @@ export default function Home() {
                 onClick={() => setIsApplying(true)}
                 disabled={!allToolsSelected}
                 className={cn(
-                  'bg-primary text-white rounded-full px-6 py-3 scale-90 text-lg font-bold shadow-md transition-all duration-200',
+                  'bg-primary text-white rounded-full px-4 sm:px-6 py-2 sm:py-3 scale-90 text-base sm:text-lg font-bold shadow-md transition-all duration-200',
                   !allToolsSelected && 'opacity-50 cursor-not-allowed'
                 )}
               >
@@ -329,17 +313,15 @@ export default function Home() {
                 opacity: 1,
                 scale: 1.1,
                 y: 0,
-                left: previewingCard ? 875 : '50%',
-                x: previewingCard ? 0 : '-50%',
+                left: '50%',
+                x: '-50%',
                 bottom: 40,
                 position: 'fixed',
               }}
               transition={{ type: 'spring', stiffness: 120, damping: 18 }}
               className={cn(
                 'z-50 bg-primary text-white rounded-full font-bold shadow-2xl',
-                previewingCard
-                  ? 'left-[875px] bottom-8 text-lg px-4 py-2'
-                  : 'left-1/2 -translate-x-1/2 bottom-8 text-2xl px-6 py-3'
+                'w-full max-w-xs md:max-w-sm px-4 sm:px-6 py-2 sm:py-3 text-base sm:text-lg'
               )}
               style={{ position: 'fixed' }}
             >
@@ -348,146 +330,153 @@ export default function Home() {
           )}
           {previewingCard &&
             selectedTools[previewingCard]?.startsWith('convert') && (
-              <div className="absolute top-10 bottom-20 left-[500px] flex flex-row items-center gap-3 z-50">
-                {/* Preview file name above preview */}
-                <div className="flex flex-col items-center">
-                  <span className="mb-2 rounded-full bg-gray-100 text-primary/70 shadow px-4 py-1 text-base font-semibold select-none max-w-[360px] truncate">
-                    {(() => {
-                      const file = uploadedFiles.find(
-                        (f) => f.id === previewingCard
-                      );
-                      if (!file) return '';
-                      return file.name;
-                    })()}
-                  </span>
-                  <PreviewView
-                    extension={(() => {
-                      const file = uploadedFiles.find(
-                        (f) => f.id === previewingCard
-                      );
-                      if (!file) return '';
-                      return file.extension
-                        ? `.${file.extension.toLowerCase()}`
-                        : file.fileType.split('/')[1]?.toLowerCase() || 'FILE';
-                    })()}
-                  >
-                    <>
-                      <button
-                        onClick={() => setIsPreviewModalOpen(true)}
-                        className="absolute top-4 left-4 z-10 bg-white rounded-full shadow p-2 hover:bg-gray-100 transition-colors"
-                        aria-label="Expand preview"
-                        type="button"
-                      >
-                        <Maximize2 className="w-5 h-5 text-primary/60" />
-                      </button>
+              <div className="w-full flex justify-end">
+                <div className="flex flex-col md:flex-row items-center gap-0 md:gap-0 max-w-4xl w-full -mt-8 mb-3 ">
+                  {/* Preview Panel */}
+                  <div className="w-full min-w-[180px] min-h-[240px] max-w-sm aspect-[3/4] h-auto flex flex-col items-center justify-center">
+                    <span className="mb-2 rounded-full bg-gray-100 text-primary/70 shadow px-4 py-1 text-base font-semibold select-none max-w-[360px] truncate">
                       {(() => {
                         const file = uploadedFiles.find(
                           (f) => f.id === previewingCard
                         );
-                        if (!file) return 'Preview Unavailable';
-                        if (file.iconType === 'image' && file.previewUrl) {
-                          return (
-                            <img
-                              src={file.previewUrl}
-                              alt={file.name}
-                              className="object-contain w-full h-full rounded-2xl"
-                            />
-                          );
-                        }
-                        if (file.iconType === 'video' && file.previewUrl) {
-                          return (
-                            <video
-                              src={file.previewUrl}
-                              controls
-                              className="object-contain w-full h-full rounded-2xl"
-                            />
-                          );
-                        }
-                        if (
-                          file.extension?.toLowerCase() === 'pdf' &&
-                          file.previewUrl
-                        ) {
-                          return (
-                            <iframe
-                              src={file.previewUrl}
-                              title={file.name}
-                              className="w-full h-full rounded-2xl bg-white"
-                            />
-                          );
-                        }
-                        return 'Preview Unavailable';
+                        if (!file) return '';
+                        return file.name;
                       })()}
-                    </>
-                  </PreviewView>
-                </div>
-                <ArrowRight className="w-12 h-12 text-primary/60" />
-                {/* Converted file name above converted */}
-                <div className="flex flex-col items-center">
-                  <span
-                    className="mb-2 rounded-full bg-primary text-white shadow px-4 py-1 text-base font-semibold select-none max-w-[360px] truncate flex items-center gap-2 cursor-pointer"
-                    onClick={() => setEditingConvertedName(true)}
-                    title={(() => {
+                    </span>
+                    <PreviewView
+                      extension={(() => {
+                        const file = uploadedFiles.find(
+                          (f) => f.id === previewingCard
+                        );
+                        if (!file) return '';
+                        return file.extension
+                          ? `.${file.extension.toLowerCase()}`
+                          : file.fileType.split('/')[1]?.toLowerCase() ||
+                              'FILE';
+                      })()}
+                    >
+                      <>
+                        <button
+                          onClick={() => setIsPreviewModalOpen(true)}
+                          className="absolute top-4 left-4 z-10 bg-white rounded-full shadow p-2 hover:bg-gray-100 transition-colors"
+                          aria-label="Expand preview"
+                          type="button"
+                        >
+                          <Maximize2 className="w-5 h-5 text-primary/60" />
+                        </button>
+                        {(() => {
+                          const file = uploadedFiles.find(
+                            (f) => f.id === previewingCard
+                          );
+                          if (!file) return 'Preview Unavailable';
+                          if (file.iconType === 'image' && file.previewUrl) {
+                            return (
+                              <img
+                                src={file.previewUrl}
+                                alt={file.name}
+                                className="object-contain w-full h-auto rounded-2xl max-h-[70vh] md:max-h-[85vh]"
+                              />
+                            );
+                          }
+                          if (file.iconType === 'video' && file.previewUrl) {
+                            return (
+                              <video
+                                src={file.previewUrl}
+                                controls
+                                className="object-contain w-full h-auto rounded-2xl max-h-[70vh] md:max-h-[85vh]"
+                              />
+                            );
+                          }
+                          if (
+                            file.extension?.toLowerCase() === 'pdf' &&
+                            file.previewUrl
+                          ) {
+                            return (
+                              <iframe
+                                src={file.previewUrl}
+                                title={file.name}
+                                className="w-full h-full rounded-2xl bg-white max-h-[85vh] md:max-h-[90vh]"
+                              />
+                            );
+                          }
+                          return 'Preview Unavailable';
+                        })()}
+                      </>
+                    </PreviewView>
+                  </div>
+                  {/* Arrow icon between panels */}
+                  <div className="hidden md:flex flex-col items-center justify-center h-full">
+                    <ArrowRight className="w-12 h-12 text-primary/60" />
+                  </div>
+                  {/* Converted Panel */}
+                  <div className="w-full min-w-[180px] min-h-[240px] max-w-sm aspect-[3/4] h-auto flex flex-col items-center justify-center">
+                    {(() => {
                       const file = uploadedFiles.find(
                         (f) => f.id === previewingCard
                       );
-                      if (!file) return '';
+                      if (!file) return null;
+                      const selectedTool = selectedTools[previewingCard];
+                      const convertedExtension =
+                        getConvertedExtension(selectedTool);
                       const base = file.name.replace(/\.[^.]+$/, '');
-                      return (convertedName || base) + '.pdf';
+                      return (
+                        <>
+                          <span
+                            className="mb-2 rounded-full bg-primary text-white shadow px-4 py-1 text-base font-semibold select-none max-w-[360px] truncate flex items-center gap-2 cursor-pointer"
+                            onClick={() => setEditingConvertedName(true)}
+                            title={
+                              (convertedName || base) + '.' + convertedExtension
+                            }
+                          >
+                            {editingConvertedName ? (
+                              <>
+                                <input
+                                  className="bg-transparent border-none outline-none text-white font-semibold max-w-[200px] truncate"
+                                  value={convertedName || base}
+                                  autoFocus
+                                  onChange={(e) =>
+                                    setConvertedName(e.target.value)
+                                  }
+                                  onBlur={() => setEditingConvertedName(false)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter')
+                                      setEditingConvertedName(false);
+                                  }}
+                                />
+                                <span className="ml-1 select-none">
+                                  .{convertedExtension}
+                                </span>
+                                <Pencil className="w-4 h-4 ml-1 shrink-0" />
+                              </>
+                            ) : (
+                              <>
+                                <span className="truncate max-w-[200px] inline-block align-middle">
+                                  {convertedName || base}
+                                </span>
+                                <span className="ml-1 select-none">
+                                  .{convertedExtension}
+                                </span>
+                                <Pencil className="w-4 h-4 ml-1 shrink-0" />
+                              </>
+                            )}
+                          </span>
+                          <ConvertedView extension={`.${convertedExtension}`}>
+                            Converted Document
+                          </ConvertedView>
+                        </>
+                      );
                     })()}
-                  >
-                    {editingConvertedName ? (
-                      <>
-                        <input
-                          className="bg-transparent border-none outline-none text-white font-semibold max-w-[200px] truncate"
-                          value={(() => {
-                            const file = uploadedFiles.find(
-                              (f) => f.id === previewingCard
-                            );
-                            if (!file) return '';
-                            const base = file.name.replace(/\.[^.]+$/, '');
-                            return convertedName || base;
-                          })()}
-                          autoFocus
-                          onChange={(e) => setConvertedName(e.target.value)}
-                          onBlur={() => setEditingConvertedName(false)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter')
-                              setEditingConvertedName(false);
-                          }}
-                        />
-                        <span className="ml-1 select-none">.pdf</span>
-                        <Pencil className="w-4 h-4 ml-1 shrink-0" />
-                      </>
-                    ) : (
-                      <>
-                        <span className="truncate max-w-[200px] inline-block align-middle">
-                          {(() => {
-                            const file = uploadedFiles.find(
-                              (f) => f.id === previewingCard
-                            );
-                            if (!file) return '';
-                            const base = file.name.replace(/\.[^.]+$/, '');
-                            return convertedName || base;
-                          })()}
-                        </span>
-                        <span className="ml-1 select-none">.pdf</span>
-                        <Pencil className="w-4 h-4 ml-1 shrink-0" />
-                      </>
-                    )}
-                  </span>
-                  <ConvertedView extension={'.pdf'}>
-                    Converted Document
-                  </ConvertedView>
+                  </div>
                 </div>
               </div>
             )}
           {isApplying && (
             <button
               onClick={() => setIsApplying(false)}
-              className="fixed top-8 left-8 z-[100] bg-white rounded-full shadow-lg p-3 hover:bg-gray-100 transition-colors"
+              className="fixed top-4 left-4 z-[100] bg-white rounded-full shadow-lg p-2 sm:p-3 hover:bg-gray-100 transition-colors"
               aria-label="Back to carousel"
             >
-              <ArrowLeft className="w-8 h-8 text-primary/60" />
+              <ArrowLeft className="w-6 h-6 sm:w-8 sm:h-8 text-primary/60" />
             </button>
           )}
         </div>
@@ -497,34 +486,34 @@ export default function Home() {
           const file = uploadedFiles.find((f) => f.id === previewingCard);
           if (!file) return null;
           return (
-            <div className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center">
+            <div className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center px-2 sm:px-0">
               <button
                 onClick={() => setIsPreviewModalOpen(false)}
-                className="absolute top-8 left-8 bg-white rounded-full shadow-lg p-3 hover:bg-gray-100 transition-colors z-[201]"
+                className="absolute top-4 left-4 bg-white rounded-full shadow-lg p-2 sm:p-3 hover:bg-gray-100 transition-colors z-[201]"
                 aria-label="Minimize preview"
               >
-                <Minimize2 className="w-8 h-8 text-primary/60" />
+                <Minimize2 className="w-6 h-6 sm:w-8 sm:h-8 text-primary/60" />
               </button>
               <div className="max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center">
                 {file.iconType === 'image' && file.previewUrl && (
                   <img
                     src={file.previewUrl}
                     alt={file.name}
-                    className="object-contain w-full h-full rounded-2xl"
+                    className="object-contain w-full h-full rounded-2xl max-h-[80vh]"
                   />
                 )}
                 {file.iconType === 'video' && file.previewUrl && (
                   <video
                     src={file.previewUrl}
                     controls
-                    className="object-contain w-full h-full rounded-2xl"
+                    className="object-contain w-full h-full rounded-2xl max-h-[80vh]"
                   />
                 )}
                 {file.extension?.toLowerCase() === 'pdf' && file.previewUrl && (
                   <iframe
                     src={file.previewUrl}
                     title={file.name}
-                    className="w-full h-full rounded-2xl bg-white"
+                    className="w-full h-full rounded-2xl bg-white max-h-[80vh]"
                   />
                 )}
               </div>

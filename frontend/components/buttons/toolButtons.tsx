@@ -91,7 +91,10 @@ const ToolButtons: React.FC<ToolButtonsProps> = ({
           <select
             className="border rounded px-1.5 py-0.5 bg-white text-black ml-2 align-middle"
             value={selectedFormat}
-            onChange={(e) => setSelectedFormat(e.target.value)}
+            onChange={(e) => {
+              setSelectedFormat(e.target.value);
+              onSelectTool('convert:' + e.target.value);
+            }}
           >
             {conversionTargets.map((target) => (
               <option key={target} value={target}>

@@ -23,7 +23,7 @@ const PreviewView: React.FC<PreviewViewProps> = ({ extension, children }) => {
       <div className="w-full h-full flex items-center justify-center">
         {React.Children.map(children, (child) =>
           React.isValidElement(child) && child.type === 'img'
-            ? React.cloneElement(child, {
+            ? React.cloneElement(child as React.ReactElement<any>, {
                 className:
                   'object-contain max-w-full max-h-full w-full h-full rounded-2xl',
               })
