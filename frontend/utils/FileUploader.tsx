@@ -11,7 +11,7 @@ import { createUploadedFiles } from '../utils/createUploadedFiles'; // ✅ utili
 
 // Props definition
 export type FileUploaderProps = {
-  onFilesSelected: (files: UploadedFile[]) => void;
+  onFilesSelected: (files: FileList) => void | Promise<void>;
 };
 
 export type FileUploaderHandle = {
@@ -32,10 +32,25 @@ const FileUploader = forwardRef<FileUploaderHandle, FileUploaderProps>(
 
     useImperativeHandle(ref, () => ({
       openFileDialog: () => {
-        setError(null);
         inputRef.current?.click();
       },
     }));
+
+    // Handle clicking anywhere to dismiss error
+    const handleClickToDismiss = () => {
+      setError(null);
+    };
+
+    // Auto-dismiss error after 3 seconds
+    useEffect(() => {
+      if (error) {
+        const timer = setTimeout(() => {
+          setError(null);
+        }, 3000);
+
+        return () => clearTimeout(timer);
+      }
+    }, [error]);
 
     // 🟡 Register global drag events for file drop UX
     useEffect(() => {
@@ -81,16 +96,17 @@ const FileUploader = forwardRef<FileUploaderHandle, FileUploaderProps>(
       dragCounter.current = 0;
 
       if (e.dataTransfer.files.length > 0) {
-        const uploaded = createUploadedFiles(e.dataTransfer.files, setError);
-        if (uploaded.length > 0) onFilesSelected(uploaded);
+        onFilesSelected(e.dataTransfer.files);
       }
     };
 
     // 🔵 Handle manual file selection
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       if (e.target.files?.length) {
-        const uploaded = createUploadedFiles(e.target.files, setError);
-        if (uploaded.length > 0) onFilesSelected(uploaded);
+        onFilesSelected(e.target.files);
+      }
+      if (inputRef.current) {
+        inputRef.current.value = '';
       }
     };
 
@@ -115,10 +131,23 @@ const FileUploader = forwardRef<FileUploaderHandle, FileUploaderProps>(
           style={{ display: 'none' }}
         />
 
-        {/* Error message */}
+        {/* Error overlay - dismissible by clicking anywhere */}
         {error && (
-          <div className="mt-4 text-red-600 bg-red-100 px-4 py-2 rounded-lg text-sm max-w-md text-center">
-            {error}
+          <div
+            className="fixed top-4 left-1/2 transform -translate-x-1/2 z-[400] bg-red-50 border border-red-200 rounded-lg px-4 py-2 text-center shadow-lg cursor-pointer"
+            onClick={handleClickToDismiss}
+            style={{
+              backgroundColor: '#fef2f2',
+              borderColor: '#fecaca',
+              color: '#dc2626',
+            }}
+          >
+            <p
+              className="text-red-600 text-sm font-medium"
+              style={{ color: '#dc2626' }}
+            >
+              {error}
+            </p>
           </div>
         )}
       </>

@@ -22,6 +22,7 @@ import {
   Maximize2,
   ChevronLeft,
   ChevronRight,
+  Loader2,
 } from 'lucide-react';
 import { cn } from '@/components/ui/shadowCn';
 import { buttonVariants } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import PreviewView from '../components/preview/PreviewView';
 import ConvertedView from '../components/preview/ConvertedView';
 import PreviewCardGrid from '../components/preview/PreviewCardGrid';
 import FileCardCarousel from '../components/page/FileCardCarousel';
+import { cleanupFileUrl, getCachedFileUrl } from '../utils/fileCache';
 
 export default function Home() {
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
@@ -41,6 +43,8 @@ export default function Home() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
   const [isApplying, setIsApplying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [previewingCard, setPreviewingCard] = useState<string | null>(null);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [editingConvertedName, setEditingConvertedName] = useState(false);
@@ -79,21 +83,72 @@ export default function Home() {
     });
   }, [uploadedFiles, previewsLoaded]);
 
-  const handleFilesSelected = (files: UploadedFile[]) => {
+  const handleFilesSelected = async (files: FileList) => {
+    const uploaded = await createUploadedFiles(files);
     setUploadedFiles((prev) => {
       const existingIds = new Set(prev.map((f) => f.id));
-      return [...prev, ...files.filter((f) => !existingIds.has(f.id))];
+      return [...prev, ...uploaded.filter((f) => !existingIds.has(f.id))];
     });
   };
 
-  const onDrop = useCallback((e: React.DragEvent) => {
+  const handleApplyClick = async () => {
+    setIsLoading(true);
+    setLoadingProgress(0);
+
+    // Wait for all preview images to load
+    const imageFiles = uploadedFiles.filter(
+      (file) => file.iconType === 'image' && file.previewUrl
+    );
+
+    if (imageFiles.length > 0) {
+      let completedCount = 0;
+      const totalImages = imageFiles.length;
+
+      const loadPromises = imageFiles.map((file) => {
+        return new Promise<void>((resolve) => {
+          if (previewsLoaded[file.id]) {
+            completedCount++;
+            setLoadingProgress((completedCount / totalImages) * 100);
+            resolve();
+            return;
+          }
+
+          const img = new window.Image();
+          img.onload = () => {
+            setPreviewsLoaded((prev) => ({ ...prev, [file.id]: true }));
+            completedCount++;
+            setLoadingProgress((completedCount / totalImages) * 100);
+            resolve();
+          };
+          img.onerror = () => {
+            setPreviewsLoaded((prev) => ({ ...prev, [file.id]: true }));
+            completedCount++;
+            setLoadingProgress((completedCount / totalImages) * 100);
+            resolve();
+          };
+          img.src = file.previewUrl!;
+        });
+      });
+
+      await Promise.all(loadPromises);
+    }
+
+    // Add a minimum delay to show the loading state
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    setIsLoading(false);
+    setLoadingProgress(0);
+    setIsApplying(true);
+  };
+
+  const onDrop = useCallback(async (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
     setDragCounter(0);
 
     if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const files = createUploadedFiles(e.dataTransfer.files);
-      if (files.length > 0) handleFilesSelected(files);
+      const files = await createUploadedFiles(e.dataTransfer.files);
+      if (files.length > 0) handleFilesSelected(e.dataTransfer.files);
     }
   }, []);
 
@@ -138,6 +193,10 @@ export default function Home() {
   };
 
   const removeFile = (id: string) => {
+    const fileToRemove = uploadedFiles.find((f) => f.id === id);
+    if (fileToRemove) {
+      cleanupFileUrl(fileToRemove.originalFile);
+    }
     setUploadedFiles((prev) => prev.filter((file) => file.id !== id));
     setSelectedTools((prev) => {
       const copy = { ...prev };
@@ -169,6 +228,23 @@ export default function Home() {
         isDragging ? 'bg-gray-100' : 'bg-white'
       )}
     >
+      {/* Loading Overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-[300] bg-gray-100/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="flex flex-col items-center gap-6 w-full max-w-md px-8">
+            <div className="w-full bg-gray-200 rounded-full h-3">
+              <div
+                className="bg-primary h-3 rounded-full transition-all duration-300 ease-out"
+                style={{ width: `${loadingProgress}%` }}
+              ></div>
+            </div>
+            <p className="text-lg font-semibold text-gray-700">
+              Preparing previews... {Math.round(loadingProgress)}%
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Always render FileUploader so file input and drag-and-drop are always available */}
       <FileUploader
         ref={fileUploaderRef}
@@ -296,7 +372,7 @@ export default function Home() {
                 />
               )}
               <button
-                onClick={() => setIsApplying(true)}
+                onClick={handleApplyClick}
                 disabled={!allToolsSelected}
                 className={cn(
                   'bg-primary text-white rounded-full px-4 sm:px-6 py-2 sm:py-3 scale-90 text-base sm:text-lg font-bold shadow-md transition-all duration-200',
@@ -343,66 +419,65 @@ export default function Home() {
                         return file.name;
                       })()}
                     </span>
-                    <PreviewView
-                      extension={(() => {
-                        const file = uploadedFiles.find(
-                          (f) => f.id === previewingCard
-                        );
-                        if (!file) return '';
-                        return file.extension
-                          ? `.${file.extension.toLowerCase()}`
-                          : file.fileType.split('/')[1]?.toLowerCase() ||
-                              'FILE';
-                      })()}
-                    >
-                      <>
-                        <button
-                          onClick={() => setIsPreviewModalOpen(true)}
-                          className="absolute top-4 left-4 z-10 bg-white rounded-full shadow p-2 hover:bg-gray-100 transition-colors"
-                          aria-label="Expand preview"
-                          type="button"
+                    {(() => {
+                      const file = uploadedFiles.find(
+                        (f) => f.id === previewingCard
+                      );
+                      return (
+                        <PreviewView
+                          extension={
+                            file
+                              ? file.extension
+                                ? `.${file.extension.toLowerCase()}`
+                                : file.fileType.split('/')[1]?.toLowerCase() ||
+                                  'FILE'
+                              : ''
+                          }
                         >
-                          <Maximize2 className="w-5 h-5 text-primary/60" />
-                        </button>
-                        {(() => {
-                          const file = uploadedFiles.find(
-                            (f) => f.id === previewingCard
-                          );
-                          if (!file) return 'Preview Unavailable';
-                          if (file.iconType === 'image' && file.previewUrl) {
-                            return (
+                          {/* Expand button in top-left */}
+                          <button
+                            onClick={() => setIsPreviewModalOpen(true)}
+                            className="absolute top-4 left-4 z-10 bg-white rounded-full shadow p-2 hover:bg-gray-100 transition-colors"
+                            aria-label="Expand preview"
+                            type="button"
+                          >
+                            <Maximize2 className="w-5 h-5 text-primary/60" />
+                          </button>
+                          {file ? (
+                            file.iconType === 'image' ? (
                               <img
-                                src={file.previewUrl}
+                                src={getCachedFileUrl(file.originalFile)}
                                 alt={file.name}
-                                className="object-contain w-full h-auto rounded-2xl max-h-[70vh] md:max-h-[85vh]"
+                                className="object-contain w-[85%] h-[85%] max-h-[70vh] md:max-h-[75vh] mx-auto"
                               />
-                            );
-                          }
-                          if (file.iconType === 'video' && file.previewUrl) {
-                            return (
+                            ) : file.iconType === 'video' ? (
                               <video
-                                src={file.previewUrl}
+                                src={getCachedFileUrl(file.originalFile)}
                                 controls
-                                className="object-contain w-full h-auto rounded-2xl max-h-[70vh] md:max-h-[85vh]"
+                                className="object-contain w-[85%] h-[85%] max-h-[70vh] md:max-h-[75vh] mx-auto"
                               />
-                            );
-                          }
-                          if (
-                            file.extension?.toLowerCase() === 'pdf' &&
-                            file.previewUrl
-                          ) {
-                            return (
+                            ) : file.extension?.toLowerCase() === 'pdf' ? (
                               <iframe
-                                src={file.previewUrl}
+                                src={`${getCachedFileUrl(
+                                  file.originalFile
+                                )}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
                                 title={file.name}
-                                className="w-full h-full rounded-2xl bg-white max-h-[85vh] md:max-h-[90vh]"
+                                className="w-[85%] h-[85%] bg-white max-h-[70vh] md:max-h-[75vh] mx-auto"
+                                style={{ border: 'none' }}
                               />
-                            );
-                          }
-                          return 'Preview Unavailable';
-                        })()}
-                      </>
-                    </PreviewView>
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-2xl text-gray-400 text-lg font-semibold">
+                                Preview Unavailable
+                              </div>
+                            )
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-2xl text-gray-400 text-lg font-semibold">
+                              Preview Unavailable
+                            </div>
+                          )}
+                        </PreviewView>
+                      );
+                    })()}
                   </div>
                   {/* Arrow icon between panels */}
                   <div className="hidden md:flex flex-col items-center justify-center h-full">
@@ -484,7 +559,13 @@ export default function Home() {
       {isPreviewModalOpen &&
         (() => {
           const file = uploadedFiles.find((f) => f.id === previewingCard);
-          if (!file) return null;
+          if (!file || !getCachedFileUrl(file.originalFile)) {
+            return (
+              <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-2xl text-gray-400 text-lg font-semibold">
+                Preview Unavailable
+              </div>
+            );
+          }
           return (
             <div className="fixed inset-0 z-[200] bg-black/80 flex items-center justify-center px-2 sm:px-0">
               <button
@@ -495,27 +576,33 @@ export default function Home() {
                 <Minimize2 className="w-6 h-6 sm:w-8 sm:h-8 text-primary/60" />
               </button>
               <div className="max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center">
-                {file.iconType === 'image' && file.previewUrl && (
-                  <img
-                    src={file.previewUrl}
-                    alt={file.name}
-                    className="object-contain w-full h-full rounded-2xl max-h-[80vh]"
-                  />
-                )}
-                {file.iconType === 'video' && file.previewUrl && (
-                  <video
-                    src={file.previewUrl}
-                    controls
-                    className="object-contain w-full h-full rounded-2xl max-h-[80vh]"
-                  />
-                )}
-                {file.extension?.toLowerCase() === 'pdf' && file.previewUrl && (
-                  <iframe
-                    src={file.previewUrl}
-                    title={file.name}
-                    className="w-full h-full rounded-2xl bg-white max-h-[80vh]"
-                  />
-                )}
+                {file.iconType === 'image' &&
+                  getCachedFileUrl(file.originalFile) && (
+                    <img
+                      src={getCachedFileUrl(file.originalFile)}
+                      alt={file.name}
+                      className="object-contain w-full h-full max-h-full mx-auto"
+                    />
+                  )}
+                {file.iconType === 'video' &&
+                  getCachedFileUrl(file.originalFile) && (
+                    <video
+                      src={getCachedFileUrl(file.originalFile)}
+                      controls
+                      className="object-contain w-full h-full max-h-full mx-auto"
+                    />
+                  )}
+                {file.extension?.toLowerCase() === 'pdf' &&
+                  getCachedFileUrl(file.originalFile) && (
+                    <iframe
+                      src={`${getCachedFileUrl(
+                        file.originalFile
+                      )}#toolbar=0&navpanes=0&scrollbar=0&view=FitV`}
+                      title={file.name}
+                      className="w-full h-full bg-white max-h-full mx-auto"
+                      style={{ border: 'none' }}
+                    />
+                  )}
               </div>
             </div>
           );
