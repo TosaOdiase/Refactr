@@ -35,11 +35,6 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
           throw new Error(`Unsupported format: ${format}`);
         }
 
-        // Edge case: PDF to PDF
-        if (file.mimetype === 'application/pdf' && format === 'pdf') {
-          return convertPDFToPDF(file.path)
-        }
-
         // Special handling for PDF to DOCX
         if (file.mimetype === 'application/pdf' && format === 'docx') {
           return convertPDFToDocx(file.path);

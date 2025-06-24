@@ -1,0 +1,46 @@
+﻿CHIEBUKA ONYEJESI
++1(216) 457-6629  |  chiebukaonyejesi@gmail.com | www.linkedin.com/in/chiebuka-onyejesi
+ 
+EDUCATION
+Case Western Reserve University | Cumulative GPA: 3.80	Expected Graduation: Dec 2026
+Bachelor of Science - Computer Science Major, Data Science Minor
+	 
+Relevant Coursework: Data Structures & Algorithms, Computer Security, Java Programming, Full Stack Web Development
+Honors: Intel Corporate Scholarship (NSBE), Dean’s List (2023-Present), Runner-up in HackCWRU (2023), HackHarvard participant.
+
+TECHNICAL SKILLS
+Languages: Python, Java, JavaScript, HTML, CSS, SQL, R
+Frameworks & Tools: React, Tailwind CSS, Node.js, Express, Git, PostgreSQL, Pandas, Figma, Azure App Services, Vercel
+Concepts: Object-Oriented Programming, Networking Fundamentals, Databases, QA/Debugging, Cloud (Azure), Web Services, Agile
+Platforms: Windows, Linux, MacOS
+
+EXPERIENCE
+John Deere	 Moline, Illinois 
+Cybersecurity Intern											   May 2025-Aug 2025
+    • Automated contract data processing using Python, reducing manual entry time by 40%. Developed python scripts to parse, format, and input raw data into Excel, ensuring accurate and efficient data handling.
+    • Designed Python-based validation scripts to process 10,000+ row datasets, detecting and resolving inconsistencies. Optimized data cleaning workflows to improve analysis accuracy and efficiency.
+    • Integrated Pandas and SQL to enhance data validation and transformation, streamlining reporting and decision-making processes.
+Parker Hannifin Corporation	  Cleveland, OH 
+Software Engineering Intern	May 2024-Aug 2024
+    • Built a React-based frontend for an internal AI assistant with real-time video transcript retrieval, improving engagement by 30%.
+    • Assisted backend automation with Python, streamlining video ingestion, transcript generation via Azure Video Indexer, and knowledge retrieval through OpenAI-powered search. Designed a scalable pipeline for efficient data indexing and retrieval.
+    • Collaborated with a 3-person team to integrate search capabilities using Azure AI Search, ensuring seamless end-to-end functionality for precise and context-aware responses.
+
+PROJECTS
+ Grocify | Full-Stack Collaborative Shopping Application	Nov 2024
+    • Developed a real-time, multi-user shopping list platform with shared lists, role-based access control, and update tracking using React, Node.js, and Express.
+    • Optimized backend performance and scalability, implementing RESTful APIs and Firebase Firestore for event-driven functions, and Firebase database for persistent storage.
+SOS | Personal Safety Application (Harvard University Hackathon)	Oct 2024
+    • Developed a personal safety app with one-tap emergency activation, real-time Geolocation tracking, and automated Twilio SMS alerts for instant contact with emergency services.
+    • Integrated heart-rate monitoring and "Drunk Mode" using React Native, Firebase, and Express.js, ensuring seamless communication and real-time response capabilities.
+LeetGuru | Coding Interview Preparation Tool	May 2024
+    • Built an AI-driven chatbot for solving LeetCode problems, providing detailed explanations and generating similar questions to enhance problem-solving skills.
+    • Developed a full-stack platform with an intuitive React frontend and a scalable Node.js/Express.js backend, leveraging OpenAI and Firebase for intelligent query and data handling.
+
+LEADERSHIP & PROFESSIONAL DEVELOPMENT
+Management Leadership for Tomorrow (Career Prep Fellow)		Jan 2024 – Present
+    • Accepted into a selective 18-month professional development where I’ve received coaching and attended networking events, connecting with 50+ industry professionals to deepen my understanding of career pathways and leadership.
+App Innovators and Developers Club (Technical Interview Prep Director)	July 2024- Present
+    • Conducted weekly technical interview prep sessions, improving member success rates by 40% in mock interviews and has already led to 5 of our members securing interviews for different companies.	
+Extreme Kids and Crew (Programs Chair)		May 2023 – Oct 2023
+    • Helped raise over $5,000 through fundraising campaigns, enabling 20+ kids get access to educational opportunities.
