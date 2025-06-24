@@ -1,4 +1,6 @@
 import { Request, Response } from "express";
+import fs from 'fs';
+import path from 'path';
 import { convertDocToFormat } from "../services/document/convertDocToFormat";
 import { convertPdfToDocx } from "../services/document/convertPdfToDocx";
 import { convertImageToPdf } from "../services/document/convertImageToPdf";
@@ -36,9 +38,19 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
         if (file.mimetype === 'application/pdf' && format === 'docx') {
           return await convertPdfToDocx(file.path);
         }
+
+        //Change where the converted files are saved
         // Special handling for image to PDF
         if (file.mimetype.startsWith('image/') && format === 'pdf') {
-          return await convertImageToPdf(file.path);
+          // Set output PDF path (e.g., in a 'document' folder)
+          const outputDir = path.resolve(__dirname, '../../../document');
+          if (!fs.existsSync(outputDir)) {
+            fs.mkdirSync(outputDir, { recursive: true });
+          }
+          const { name } = path.parse(file.originalname || file.filename);
+          const outputPdf = path.join(outputDir, `${name}.pdf`);
+
+          return await convertImageToPdf(file.path, outputPdf);
         }
 
         // All other conversions

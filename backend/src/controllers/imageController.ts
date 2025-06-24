@@ -33,6 +33,7 @@ export const convertImage = async (req: Request, res: Response): Promise<void> =
         }
 
         if (file.mimetype === "application/pdf") {
+          // Change where the converted files are saved
           // Convert PDF to images (one per page)
           // Save images in a directory named after the original file
           const baseName = path.parse(file.originalname || file.filename).name;
@@ -42,10 +43,14 @@ export const convertImage = async (req: Request, res: Response): Promise<void> =
             throw new Error(`Unsupported PDF to image format: ${format}. Only 'png' and 'jpeg' are supported.`);
           }
           return await convertPdfToImage(file.path, outputDir, format as "png" | "jpeg");
-        } else if (file.mimetype.startsWith("image/")) {
+        } 
+        
+        else if (file.mimetype.startsWith("image/")) {
           // Convert image to another image format
           return await convertImageToFormat(file.path, format as AllowedImageFormat);
-        } else {
+        } 
+        
+        else {
           throw new Error(`Unsupported file type: ${file.mimetype}`);
         }
       })
