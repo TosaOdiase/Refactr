@@ -1,14 +1,11 @@
 import { Request, Response } from "express";
 import { convertDocToFormat } from "../services/document/convertDocToFormat";
-import { convertPDFToDocx } from "../services/document/convertPDFToDocx"; // <-- import your PDF to DOCX function
+import { convertPdfToDocx } from "../services/document/convertPdfToDocx";
+import { convertImageToPdf } from "../services/document/convertImageToPdf";
 import { AllowedDocFormat, ACCEPTED_DOC_FORMATS } from "../utils/constants";
-import { convertPDFToPDF } from "../services/document/convertPDFToPDF";
 
 /**
  * Converts uploaded documents to a specified format calling the document conversion service.
- * @param {Request} req - The request object containing the document files and desired format.
- * @param {Response} res - The response object to send back the converted documents or an error message.
- * @returns {Promise<void>} - A promise that resolves when the operation is complete.
  */
 export const convertDocument = async (req: Request, res: Response): Promise<void> => {
   const files = req.files as Express.Multer.File[];
@@ -37,11 +34,15 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
 
         // Special handling for PDF to DOCX
         if (file.mimetype === 'application/pdf' && format === 'docx') {
-          return convertPDFToDocx(file.path);
+          return await convertPdfToDocx(file.path);
+        }
+        // Special handling for image to PDF
+        if (file.mimetype.startsWith('image/') && format === 'pdf') {
+          return await convertImageToPdf(file.path);
         }
 
         // All other conversions
-        return convertDocToFormat(file.path, format as AllowedDocFormat);
+        return await convertDocToFormat(file.path, format as AllowedDocFormat);
       })
     );
 
