@@ -1,5 +1,10 @@
-// Placeholder for route handlers
+import express from 'express';
+import imageRoutes from './image';
+import documentRoutes from './document';
 
-export default function routesPlaceholder() {
-  // TODO: Implement route handlers
-} 
+const router = express.Router();
+
+router.use('/image', imageRoutes);
+router.use('/document', documentRoutes);
+
+export default router;
