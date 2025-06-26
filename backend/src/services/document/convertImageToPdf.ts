@@ -3,30 +3,31 @@ import fs from 'fs';
 import sharp from 'sharp';
 import path from 'path';
 
-export async function convertImageToPng(inputPath: string): Promise<Buffer> {
-  try {
-    return await sharp(inputPath).png().toBuffer();
-  } catch (error) {
-    throw new Error(`Failed to convert image to PNG: ${error}`);
-  }
-}
-
-export async function convertImageToPdf(imagePath: string, outputPdf: string): Promise<string> {
+/**
+ * Converts an image to PDF and saves it in the temp folder with the same base name.
+ * @param imagePath Path to the input image file.
+ * @returns The output PDF file path.
+ */
+export async function convertImageToPdf(imagePath: string): Promise<string> {
   try {
     // Validate input file exists
     if (!fs.existsSync(imagePath)) {
       throw new Error(`Input image file does not exist: ${imagePath}`);
     }
 
-    // Ensure output directory exists
-    const outputDir = path.dirname(outputPdf);
-    if (!fs.existsSync(outputDir)) {
-      fs.mkdirSync(outputDir, { recursive: true });
+    // Use the temp folder for output
+    const tempDir = path.resolve(__dirname, '../../../temp');
+    if (!fs.existsSync(tempDir)) {
+      fs.mkdirSync(tempDir, { recursive: true });
     }
+    const { name } = path.parse(imagePath);
+    const outputPdf = path.join(tempDir, `${name}.pdf`);
 
+    // Create a new PDF document
+    // Use pdf-lib to create a PDF document and embed the image
     const pdfDoc = await PDFDocument.create();
     let imageBytes: Buffer;
-    let ext = path.extname(imagePath).toLowerCase().replace('.', ''); // Use path.extname for better reliability
+    let ext = path.extname(imagePath).toLowerCase().replace('.', '');
 
     // Handle different image formats
     if (ext === 'png' || ext === 'jpg' || ext === 'jpeg') {
@@ -58,34 +59,40 @@ export async function convertImageToPdf(imagePath: string, outputPdf: string): P
     // Create page with image dimensions, but add some size limits
     const maxWidth = 612; // 8.5 inches at 72 DPI (standard letter width)
     const maxHeight = 792; // 11 inches at 72 DPI (standard letter height)
-    
     let { width, height } = image;
-    
+
     // Scale down if image is too large
     if (width > maxWidth || height > maxHeight) {
       const widthRatio = maxWidth / width;
       const heightRatio = maxHeight / height;
       const scaleFactor = Math.min(widthRatio, heightRatio);
-      
       width = width * scaleFactor;
       height = height * scaleFactor;
     }
 
     const page = pdfDoc.addPage([width, height]);
-    page.drawImage(image, { 
-      x: 0, 
-      y: 0, 
-      width: width, 
-      height: height 
-    });
+    page.drawImage(image, { x: 0, y: 0, width, height });
 
     const pdfBytes = await pdfDoc.save();
     fs.writeFileSync(outputPdf, pdfBytes);
     console.log(`Successfully converted ${imagePath} to ${outputPdf}`);
     return outputPdf;
-    
+
   } catch (error) {
     throw new Error(`Failed to convert image to PDF: ${error}`);
+  }
+}
+
+/**
+ * Converts an image to PNG format.
+ * @param inputPath Path to the input image file.
+ * @returns A promise that resolves to the PNG image buffer.
+ */
+export async function convertImageToPng(inputPath: string): Promise<Buffer> {
+  try {
+    return await sharp(inputPath).png().toBuffer();
+  } catch (error) {
+    throw new Error(`Failed to convert image to PNG: ${error}`);
   }
 }
 

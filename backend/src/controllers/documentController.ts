@@ -41,12 +41,8 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
 
         // Special handling for image to PDF
         if (file.mimetype.startsWith('image/') && format === 'pdf') {
-          // Save output PDF directly in the existing temp folder
-          const outputDir = path.resolve(__dirname, '../../temp');
-          const { name } = path.parse(file.originalname || file.filename);
-          const outputPdf = path.join(outputDir, `${name}.pdf`);
-
-          return await convertImageToPdf(file.path, outputPdf);
+          
+          return await convertImageToPdf(file.path);
         }
 
         // All other conversions
