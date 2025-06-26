@@ -11,7 +11,7 @@ export async function convertImageToPng(inputPath: string): Promise<Buffer> {
   }
 }
 
-export async function convertImageToPdf(imagePath: string, outputPdf: string): Promise<void> {
+export async function convertImageToPdf(imagePath: string, outputPdf: string): Promise<string> {
   try {
     // Validate input file exists
     if (!fs.existsSync(imagePath)) {
@@ -81,8 +81,8 @@ export async function convertImageToPdf(imagePath: string, outputPdf: string): P
 
     const pdfBytes = await pdfDoc.save();
     fs.writeFileSync(outputPdf, pdfBytes);
-    
     console.log(`Successfully converted ${imagePath} to ${outputPdf}`);
+    return outputPdf;
     
   } catch (error) {
     throw new Error(`Failed to convert image to PDF: ${error}`);

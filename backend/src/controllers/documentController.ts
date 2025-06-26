@@ -39,14 +39,10 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
           return await convertPdfToDocx(file.path);
         }
 
-        //Change where the converted files are saved
         // Special handling for image to PDF
         if (file.mimetype.startsWith('image/') && format === 'pdf') {
-          // Set output PDF path (e.g., in a 'document' folder)
-          const outputDir = path.resolve(__dirname, '../../../document');
-          if (!fs.existsSync(outputDir)) {
-            fs.mkdirSync(outputDir, { recursive: true });
-          }
+          // Save output PDF directly in the existing temp folder
+          const outputDir = path.resolve(__dirname, '../../../temp');
           const { name } = path.parse(file.originalname || file.filename);
           const outputPdf = path.join(outputDir, `${name}.pdf`);
 
