@@ -1,17 +1,52 @@
 {
-    "name": "refactr-hooks",
-    "version": "1.0.0",
-    "private": true,
-    "scripts": {
-      "prepare": "husky install"
-    },
-    "lint-staged": {
-      "*.{js,jsx,ts,tsx}": "prettier --write"
-    },
-    "devDependencies": {
-      "husky": "^9.0.0",
-      "lint-staged": "^15.2.0",
-      "prettier": "^3.2.5"
-    }
+  "name": "refactr",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "format": "prettier --write .",
+    "prepare": "husky install"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^3.3.0",
+    "archiver": "^6.0.0",
+    "cropperjs": "^1.5.13",
+    "fluent-ffmpeg": "^2.1.2",
+    "multer": "^1.4.5-lts.1",
+    "next": "13.4.19",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^1.1.1",
+    "pdf2pic": "^3.2.0",
+    "pdfjs-dist": "^3.11.174",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "react-dropzone": "^14.2.3",
+    "react-easy-crop": "^4.4.0",
+    "react-hook-form": "^7.45.1",
+    "sharp": "^0.32.1",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@types/node": "20.4.2",
+    "@types/react": "18.2.15",
+    "@types/react-dom": "18.2.7",
+    "@typescript-eslint/eslint-plugin": "^6.7.0",
+    "@typescript-eslint/parser": "^6.7.0",
+    "autoprefixer": "^10.4.14",
+    "eslint": "^8.48.0",
+    "eslint-config-next": "13.4.19",
+    "eslint-config-prettier": "^9.0.0",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.2.0",
+    "postcss": "^8.4.27",
+    "prettier": "^3.2.5",
+    "tailwindcss": "^3.3.3",
+    "typescript": "5.1.6"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": "prettier --write"
   }
-  
+}
