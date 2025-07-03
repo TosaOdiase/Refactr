@@ -1,4 +1,4 @@
-# 🔄 File Transformer
+# 🔄 REFACTR
 
 **Convert files locally in your browser** — fast, private, and beautiful. Built with **Next.js, React, and Tailwind CSS**, this app allows users to transform images, audio, video, and documents into other formats without uploading anything to a server.
 
