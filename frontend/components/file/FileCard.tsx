@@ -1,4 +1,6 @@
 import React from "react";
+import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
+import {icons} from "../../utils/icons";
 
 export default function FileCard({
   file,
@@ -14,7 +16,7 @@ export default function FileCard({
         onClick={onRemove}
         className="absolute top-6 right-6 w-10 h-10 rounded-full bg-gray-100 hover:bg-red-100 flex items-center justify-center text-gray-500 hover:text-red-600 transition-all duration-200"
       >
-        <i className="fas fa-times text-sm"></i>
+        <FontAwesomeIcon icon={icons.delete} className="text-sm" />
       </button>
       <div className="text-center mb-8">
         <div className="w-20 h-20 bg-gradient-to-br from-purple-100 to-purple-200 rounded-3xl flex items-center justify-center mx-auto mb-6">

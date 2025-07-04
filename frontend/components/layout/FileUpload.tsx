@@ -7,6 +7,8 @@ import FileDropzone from "components/file/FileDropZone";
 import AnimatedFileCard from "components/file/AnimatedFileCard";
 import { useFileAnimation } from "hooks/useFileAnimation";
 import { AnimatePresence } from "framer-motion";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {icons} from "../../utils/icons";
 
 
 export default function FileUpload() {
@@ -49,14 +51,17 @@ export default function FileUpload() {
         <div className="space-y-8">
           {/* File Cards Navigation */}
           <div className="flex items-center justify-center gap-6 mb-8 relative min-h-[440px]">
+
+            {/* Left arrow button*/}
             <button
               onClick={handlePrev}
               disabled={currentFileIndex === 0}
               className="w-12 h-12 rounded-2xl border-2 border-gray-300 flex items-center justify-center hover:bg-purple-50 hover:border-purple-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
             >
-              <i className="fas fa-chevron-left text-gray-600"></i>
+              <FontAwesomeIcon icon={icons.leftArrow} className="text-gray-600" />
             </button>
 
+            {/* File Card with sliding animation */}
             <AnimatePresence mode="wait" initial={false}>
                 <AnimatedFileCard
                     key={currentFile?.id}
@@ -71,13 +76,14 @@ export default function FileUpload() {
                     }
                 />
             </AnimatePresence>
-
+            
+            {/* Right arrow button */}
             <button
               onClick={handleNext}
               disabled={currentFileIndex === files.length - 1}
               className="w-12 h-12 rounded-2xl border-2 border-gray-300 flex items-center justify-center hover:bg-purple-50 hover:border-purple-300 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
             >
-              <i className="fas fa-chevron-right text-gray-600"></i>
+              <FontAwesomeIcon icon={icons.rightArrow} className="text-gray-600" />
             </button>
           </div>
 

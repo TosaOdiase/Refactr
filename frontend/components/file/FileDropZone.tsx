@@ -1,4 +1,6 @@
 import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { icons } from "../../utils/icons";
 
 interface FileDropzoneProps {
   fileInputRef: React.RefObject<HTMLInputElement>;
@@ -40,7 +42,7 @@ export default function FileDropzone({
         onDrop={handleDrop}
       >
         <div className="w-20 h-20 bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl flex items-center justify-center mx-auto mb-6 drop-shadow-lg">
-          <i className="fas fa-cloud-upload-alt text-white text-3xl drop-shadow-sm"></i>
+          <FontAwesomeIcon icon={icons.upload} className="text-white text-3xl drop-shadow-sm" />
         </div>
         <h3 className="text-2xl font-bold text-gray-900 mb-3 font-inter drop-shadow-sm">
           Drop your files here

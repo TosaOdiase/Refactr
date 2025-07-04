@@ -1,4 +1,6 @@
 import React from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { icons } from "../../utils/icons";
 
 export default function UploadedFileActions({
   fileInputRef,
@@ -13,7 +15,7 @@ export default function UploadedFileActions({
         onClick={() => fileInputRef.current?.click()}
         className="flex items-center gap-3 px-8 py-4 border-2 border-gray-300 rounded-xl font-inter font-semibold text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
       >
-        <i className="fas fa-plus text-lg"></i>
+        <FontAwesomeIcon icon={icons.add} className="text-lg" />
         Add More Files
       </button>
       <button

@@ -3,6 +3,7 @@ import FileUpload from 'components/layout/FileUpload'
 import MainSection from 'components/layout/MainSection'
 import Features from 'components/layout/Features'
 
+
 export default function HomePage() {
   return (
     <>

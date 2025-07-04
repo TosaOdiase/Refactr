@@ -1,12 +1,15 @@
+import {icons} from "../../utils/icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 export default function Navbar() {
   return (
     <header className="bg-white border-b border-gray-200 px-6 pb-2 -mt-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-7 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
-              <i className="fas fa-exchange-alt text-white text-lg"></i>
+              <FontAwesomeIcon icon={icons.refactr} className="text-white text-lg" />
             </div>
-            <h1 className="text-xl font-semibold text-gray-900 font-inter">
+            <h1 className="text-xl font-bold text-gray-900 font-sans">
               Refactr
             </h1>
           </div>
