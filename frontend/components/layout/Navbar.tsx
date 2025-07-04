@@ -1,6 +1,6 @@
 export default function Navbar() {
   return (
-    <header className="bg-white border-b border-gray-200 px-6 pt-0 pb-2">
+    <header className="bg-white border-b border-gray-200 px-6 pb-2 -mt-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-7 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
