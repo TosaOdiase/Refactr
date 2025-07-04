@@ -1,28 +1,15 @@
-'use client';
-import '../styles/globals.css';
+import Navbar from '../components/layout/Navbar'
+import FileUpload from 'components/layout/FileUpload'
+import MainSection from 'components/layout/MainSection'
+import Features from 'components/layout/Features'
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col items-center justify-center h-screen">
-      <h1 className="font-readex text-5xl font-bold" style={{ color: 'var(--color-primary)' }}>
-        Drop your file to transform it
-      </h1>
-      <button 
-        className="flex items-center justify-center w-10 h-10 rounded-full mt-4 pb-1.5"
-        style={{
-            backgroundColor: 'var(--color-tertiary)',
-            color: 'var(--color-primary)',
-            fontSize: '2rem',
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'background-color 0.3s ease',
-        }}
-        onClick={() => {
-          console.log('Button clicked');
-        }}
-      >
-        +
-      </button>
-    </div>
-  );
+    <>
+      <Navbar />
+      <MainSection />
+      <FileUpload />
+      <Features />
+    </>
+  )
 }
