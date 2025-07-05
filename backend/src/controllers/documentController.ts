@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import fs from "fs";
 import path from "path";
 import { convertDocToFormat } from "../services/document/convertDocToFormat";
-import { convertPdfToDocx } from "../services/document/convertPDFToDocx";
+import { convertPdfToDocx } from "../services/document/convertPdfToDocx";
 import { convertImageToPdf } from "../services/document/convertImageToPdf";
 import { cleanupTemp } from "../utils/cleanUpTemp";
 import { AllowedDocFormat, ACCEPTED_DOC_FORMATS } from "../utils/constants";
