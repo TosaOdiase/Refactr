@@ -3,62 +3,69 @@ import { convertImageToFormat } from "../services/image/convertImageToFormat";
 import { convertPdfToImage } from "../services/image/convertPdfToImage";
 import { AllowedImageFormat, ACCEPTED_IMAGE_FORMATS } from "../utils/constants";
 import path from "path";
+import fs from "fs";
+import { zipFolder } from "../utils/zipFolder";
 
-/**
- * Converts uploaded images to a specified format calling the image conversion service.
- * @param {Request} req - The request object containing the image files and desired format.
- * @param {Response} res - The response object to send back the converted images or an error message.
- * @returns {Promise<void>} - A promise that resolves when the operation is complete.
- */
 export const convertImage = async (req: Request, res: Response): Promise<void> => {
   const files = req.files as Express.Multer.File[];
   let formats = req.body.format;
 
-  if (!Array.isArray(formats)) {
-    formats = [formats];
-  }
-
+  if (!Array.isArray(formats)) formats = [formats];
   if (!formats || !files || files.length === 0 || formats.length !== files.length) {
     res.status(400).json({ error: 'Missing or mismatched formats/files' });
     return;
   }
 
   try {
-    const convertedPaths = await Promise.all(
-      files.map(async (file, idx) => {
-        const format = formats[idx];
+    // ✅ Only process one file at a time
+    const file = files[0];
+    const format = formats[0];
 
-        if (!ACCEPTED_IMAGE_FORMATS.includes(format)) {
-          throw new Error(`Unsupported format: ${format}`);
-        }
+    if (!ACCEPTED_IMAGE_FORMATS.includes(format)) {
+      res.status(400).json({ error: `Unsupported format: ${format}` });
+      return;
+    }
 
-        if (file.mimetype === "application/pdf") {
-          // Change where the converted files are saved
-          // Convert PDF to images (one per page)
-          // Save images in a directory named after the original file
-          const baseName = path.parse(file.originalname || file.filename).name;
-          const outputDir = path.join(path.dirname(file.path), `${baseName}_images`);
-          // Only allow 'png' or 'jpeg' for PDF conversion
-          if (format !== "png" && format !== "jpeg") {
-            throw new Error(`Unsupported PDF to image format: ${format}. Only 'png' and 'jpeg' are supported.`);
-          }
-          return await convertPdfToImage(file.path, outputDir, format as "png" | "jpeg");
-        } 
-        
-        else if (file.mimetype.startsWith("image/")) {
-          // Convert image to another image format
-          return await convertImageToFormat(file.path, format as AllowedImageFormat);
-        } 
-        
-        else {
-          throw new Error(`Unsupported file type: ${file.mimetype}`);
-        }
-      })
-    );
+    // ✅ PDF → multi-image → ZIP
+    if (file.mimetype === "application/pdf") {
+      const baseName = path.parse(file.originalname || file.filename).name;
+      const outputDir = path.join(path.dirname(file.path), `${baseName}_images`);
 
-    res.status(200).json({ convertedFiles: convertedPaths.flat() });
+      if (format !== "png" && format !== "jpeg") {
+        res.status(400).json({ error: `Unsupported PDF to image format: ${format}. Only 'png' and 'jpeg' are supported.` });
+        return;
+      }
+
+      await convertPdfToImage(file.path, outputDir, format as "png" | "jpeg");
+
+      const zipPath = path.join(path.dirname(outputDir), `${baseName}.zip`);
+      await zipFolder(outputDir, zipPath);
+
+      const buffer = fs.readFileSync(zipPath);
+      const filename = `${baseName}.zip`;
+
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.setHeader('Content-Type', 'application/zip');
+      res.send(buffer);
+      return;
+    }
+
+    // ✅ Image → image
+    if (file.mimetype.startsWith("image/")) {
+      const convertedPath = await convertImageToFormat(file.path, format as AllowedImageFormat);
+      const buffer = fs.readFileSync(convertedPath);
+      const filename = path.basename(convertedPath);
+
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+      res.setHeader('Content-Type', 'application/octet-stream');
+      res.send(buffer);
+      return;
+    }
+
+    // ❌ Unsupported file type
+    res.status(400).json({ error: `Unsupported file type: ${file.mimetype}` });
   } catch (error: any) {
-    console.error('Error converting images: ', error);
-    res.status(400).json({ error: error.message || 'Failed to convert images' });
+    console.error('Error converting image:', error);
+    res.status(500).json({ error: error.message || 'Failed to convert image' });
   }
 };
