@@ -1,8 +1,11 @@
+import {  FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { icons } from "../../utils/icons";
+
 export default function ConversionPending({ files }) {
   return (
     <div className="text-center">
       <div className="w-24 h-24 bg-gradient-to-br from-purple-600 to-purple-700 rounded-full flex items-center justify-center mx-auto mb-8 drop-shadow-xl animate-pulse">
-        <i className="fas fa-cog fa-spin text-white text-3xl"></i>
+        <FontAwesomeIcon icon={icons.spinner} className="text-white text-4xl animate-spin" />
       </div>
       <h3 className="text-3xl font-bold text-gray-900 mb-4 font-inter drop-shadow-sm">
         Converting Your Files...
@@ -23,3 +26,4 @@ export default function ConversionPending({ files }) {
     </div>
   );
 }
+
