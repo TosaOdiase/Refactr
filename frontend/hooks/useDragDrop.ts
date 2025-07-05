@@ -9,7 +9,12 @@ import {
   faFileWord,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
+import {
+  ACCEPTED_IMAGE_FORMATS,
+  ACCEPTED_DOC_FORMATS,
+  ACCEPTED_VIDEO_FORMATS,
+  ACCEPTED_AUDIO_FORMATS,
+} from "../utils/constants";
 
 export function useDragDrop() {
   // Main file state
@@ -49,13 +54,10 @@ export function useDragDrop() {
   const removeFile = (index: number) => {
     const newFiles = files.filter((_, i) => i !== index);
     setFiles(newFiles);
-
-    // Clamp currentFileIndex to the last valid index
     if (currentFileIndex >= newFiles.length) {
-        setCurrentFileIndex(Math.max(0, newFiles.length - 1));
+      setCurrentFileIndex(Math.max(0, newFiles.length - 1));
     }
   };
-
 
   // File input change
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,24 +74,37 @@ export function useDragDrop() {
     }
   };
 
-  // Get available formats based on file type
-  const getAvailableFormats = (fileType: string) => {
+  // Get available formats based on file type (using backend-accepted formats)
+  const getAvailableFormats = (fileType: string, fileName?: string) => {
     if (fileType.startsWith("image/")) {
-      return ["JPG", "PNG", "WEBP", "GIF", "BMP"];
+      // Get the extension of the uploaded file (e.g., "png")
+      const ext = fileName?.split(".").pop()?.toLowerCase();
+      return [...ACCEPTED_IMAGE_FORMATS]
+        .filter(f => f !== ext)
+        .map(f => f.toUpperCase());
     } else if (fileType.startsWith("video/")) {
-      return ["MP4", "AVI", "MOV", "WMV", "MKV"];
+      const ext = fileName?.split(".").pop()?.toLowerCase();
+      return [...ACCEPTED_VIDEO_FORMATS]
+        .filter(f => f !== ext)
+        .map(f => f.toUpperCase());
     } else if (fileType.startsWith("audio/")) {
-      return ["MP3", "WAV", "AAC", "FLAC", "OGG"];
+      const ext = fileName?.split(".").pop()?.toLowerCase();
+      return [...ACCEPTED_AUDIO_FORMATS]
+        .filter(f => f !== ext)
+        .map(f => f.toUpperCase());
     } else if (
       fileType === "application/pdf" ||
       fileType.includes("document")
     ) {
-      return ["PDF", "DOCX", "TXT", "RTF"];
+      const ext = fileName?.split(".").pop()?.toLowerCase();
+      return [...ACCEPTED_DOC_FORMATS]
+        .filter(f => f !== ext)
+        .map(f => f.toUpperCase());
     }
-    return ["PDF", "TXT"];
+    return [...ACCEPTED_DOC_FORMATS].map(f => f.toUpperCase());
   };
 
-  // Get icon class for file type
+  // Get icon for file type
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith("image/")) return faImage;
     if (fileType.startsWith("video/")) return faVideo;
@@ -99,7 +114,7 @@ export function useDragDrop() {
     return faFile;
   };
 
-  const canConvert = files.length > 0 && files.every(f => !!f.outputFormat);
+  const canConvert = files.length > 0 && files.every((f) => !!f.outputFormat);
 
   // Function to open the file dialog
   const openFileDialog = () => {
@@ -108,7 +123,7 @@ export function useDragDrop() {
 
   // Update output format for a file at a given index
   const updateOutputFormat = (index: number, format: string) => {
-    setFiles(prevFiles =>
+    setFiles((prevFiles) =>
       prevFiles.map((file, i) =>
         i === index ? { ...file, outputFormat: format } : file
       )

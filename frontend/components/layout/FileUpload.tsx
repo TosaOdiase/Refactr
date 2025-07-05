@@ -14,7 +14,9 @@ import {icons} from "../../utils/icons";
 export default function FileUpload() {
   const {
     files,
+    setFiles,
     fileInputRef,
+    openFileDialog,
     handleDrop,
     handleDragOver,
     handleDragLeave,
@@ -24,6 +26,7 @@ export default function FileUpload() {
     currentFileIndex,
     setCurrentFileIndex,
     isDragging,
+    setIsDragging,
     removeFile,
     updateOutputFormat,
     canConvert,
@@ -69,7 +72,7 @@ export default function FileUpload() {
                     direction={direction}
                     fileIcon={getFileIcon(currentFile.file.type)}
                     outputFormat={currentFile.outputFormat}
-                    availableFormats={getAvailableFormats(currentFile.file.type)}
+                    availableFormats={getAvailableFormats(currentFile.file.type, currentFile.file.name)}
                     onRemove={() => removeFile(currentFileIndex)}
                     onFormatChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
                     updateOutputFormat(currentFileIndex, e.target.value)
