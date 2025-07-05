@@ -26,9 +26,8 @@ export async function convertPdfToDocxTesseract(pdfPath: string): Promise<string
   });
 
   try {
-    const images = await converter.bulk(-1, {
-        responseType: "path"
-    } as any) as string[];
+    const imageResponses = await converter.bulk(-1); // no options needed
+    const images = imageResponses.map((res: any) => res.path);
 
     const paragraphs: Paragraph[] = [];
 
