@@ -1,0 +1,44 @@
+import {icons} from "../../utils/icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+export default function Navbar() {
+  return (
+    <header className="bg-white border-b border-gray-200 px-6 pb-2 -mt-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-7 bg-gradient-to-br from-purple-600 to-purple-700 rounded-lg flex items-center justify-center">
+              <FontAwesomeIcon icon={icons.refactr} className="text-white text-lg" />
+            </div>
+            <h1 className="text-xl font-bold text-gray-900 font-sans">
+              Refactr
+            </h1>
+          </div>
+
+          <nav className="hidden md:flex items-center gap-8 ">
+            <a
+              href="#"
+              className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium"
+            >
+              Features
+            </a>
+            <a
+              href="#"
+              className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium"
+            >
+              Pricing
+            </a>
+            <a
+              href="#"
+              className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium"
+            >
+              Help
+            </a>
+          </nav>
+
+          <button className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-2.5 rounded-xl font-inter text-sm font-medium hover:from-purple-700 hover:to-purple-800 transition-all duration-200 shadow-lg shadow-purple-200">
+            Get Started
+          </button>
+        </div>
+      </header>
+  );
+}
