@@ -16,7 +16,7 @@
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
     "@hookform/resolvers": "^3.3.0",
-    "archiver": "^6.0.0",
+    "archiver": "^6.0.2",
     "cors": "^2.8.5",
     "cropperjs": "^1.5.13",
     "fluent-ffmpeg": "^2.1.2",
@@ -36,6 +36,7 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@types/archiver": "^6.0.3",
     "@types/cors": "^2.8.19",
     "@types/node": "20.4.2",
     "@types/react": "18.2.15",
