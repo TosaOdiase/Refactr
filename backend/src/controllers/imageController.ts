@@ -17,7 +17,7 @@ export const convertImage = async (req: Request, res: Response): Promise<void> =
   }
 
   try {
-    // ✅ Only process one file at a time
+    // Only process one file at a time (current logic)
     const file = files[0];
     const format = formats[0];
 
@@ -26,7 +26,7 @@ export const convertImage = async (req: Request, res: Response): Promise<void> =
       return;
     }
 
-    // ✅ PDF → multi-image → ZIP
+    // PDF → multi-image → ZIP
     if (file.mimetype === "application/pdf") {
       const baseName = path.parse(file.originalname || file.filename).name;
       const outputDir = path.join(path.dirname(file.path), `${baseName}_images`);
@@ -47,22 +47,47 @@ export const convertImage = async (req: Request, res: Response): Promise<void> =
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Type', 'application/zip');
       res.send(buffer);
+
+      // Clean up temp files
+      [zipPath, file.path].forEach(tempFile => {
+        if (fs.existsSync(tempFile)) {
+          fs.unlinkSync(tempFile);
+        }
+      });
+      if (fs.existsSync(outputDir)) {
+        fs.rmdirSync(outputDir, { recursive: true });
+      }
       return;
     }
 
-    // ✅ Image → image
+    // Image → image
     if (file.mimetype.startsWith("image/")) {
       const convertedPath = await convertImageToFormat(file.path, format as AllowedImageFormat);
       const buffer = fs.readFileSync(convertedPath);
       const filename = path.basename(convertedPath);
 
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-      res.setHeader('Content-Type', 'application/octet-stream');
+      // Set correct MIME type for the output format
+      let mimeType = 'application/octet-stream';
+      if (format === "jpeg" || format === "jpg") mimeType = "image/jpeg";
+      if (format === "png") mimeType = "image/png";
+      if (format === "webp") mimeType = "image/webp";
+      if (format === "gif") mimeType = "image/gif";
+      if (format === "tiff") mimeType = "image/tiff";
+      res.setHeader('Content-Type', mimeType);
+
       res.send(buffer);
+
+      // Clean up temp files
+      [convertedPath, file.path].forEach(tempFile => {
+        if (fs.existsSync(tempFile)) {
+          fs.unlinkSync(tempFile);
+        }
+      });
       return;
     }
 
-    // ❌ Unsupported file type
+    // Unsupported file type
     res.status(400).json({ error: `Unsupported file type: ${file.mimetype}` });
   } catch (error: any) {
     console.error('Error converting image:', error);

@@ -44,6 +44,18 @@ export const convertDocument = async (req: Request, res: Response): Promise<void
     res.setHeader('Content-Type', 'application/octet-stream');
     res.send(buffer);
 
+    // Clean up temp files
+    convertedPaths.flat().forEach(file => {
+      if (fs.existsSync(file)) {
+        fs.unlinkSync(file);
+      }
+    });
+    files.forEach(file => {
+      if (fs.existsSync(file.path)) {
+        fs.unlinkSync(file.path); // delete the original uploaded file
+      }
+    });
+
   } catch (error: any) {
     console.error('Error converting documents: ', error);
     res.status(400).json({ error: error.message || 'Failed to convert documents' });
