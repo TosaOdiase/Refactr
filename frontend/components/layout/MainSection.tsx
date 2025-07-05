@@ -4,18 +4,18 @@ export default function MainSection() {
         {/* Hero Section */}
         <div className="text-center mb-6 mt-6">
           <h2 className="text-5xl font-bold text-gray-900 mb-6 font-inter leading-tight">
-            Convert Files{" "}
+            Refactr Your Files{" "}
             <span className="bg-gradient-to-r from-purple-500 to-purple-600 text-transparent bg-clip-text drop-shadow-lg">
-              Online
+              Effortlessly.
             </span>
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto font-inter leading-relaxed">
-            Transform videos, images, audio, and documents with ease. All <br/>
-            processing happens{" "}
+            Upload multiple files, preview them instantly, and convert images and documents
+            {" "}
             <span className="bg-purple-200 px-2 py-1 rounded-lg font-medium text-gray-900 drop-shadow-sm">
-              in your browser
+              in just a few clicks.
             </span>{" "}
-            - no uploads needed.
+            - as simple as it gets!
           </p>
         </div>
     </main>
