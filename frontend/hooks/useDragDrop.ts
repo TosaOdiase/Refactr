@@ -1,5 +1,15 @@
 import { useRef, useState } from "react";
 import type { UploadedFile } from "../types/fileTypes";
+import { faFile } from "@fortawesome/free-regular-svg-icons";
+import {
+  faImage,
+  faVideo,
+  faAudio,
+  faFilePdf,
+  faFileWord,
+} from "@fortawesome/free-solid-svg-icons";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
 
 export function useDragDrop() {
   // Main file state
@@ -37,14 +47,14 @@ export function useDragDrop() {
   };
 
   const removeFile = (index: number) => {
-  const newFiles = files.filter((_, i) => i !== index);
-  setFiles(newFiles);
+    const newFiles = files.filter((_, i) => i !== index);
+    setFiles(newFiles);
 
     // Clamp currentFileIndex to the last valid index
     if (currentFileIndex >= newFiles.length) {
         setCurrentFileIndex(Math.max(0, newFiles.length - 1));
     }
-};
+  };
 
 
   // File input change
@@ -81,12 +91,12 @@ export function useDragDrop() {
 
   // Get icon class for file type
   const getFileIcon = (fileType: string) => {
-    if (fileType.startsWith("image/")) return "fas fa-image";
-    if (fileType.startsWith("video/")) return "fas fa-video";
-    if (fileType.startsWith("audio/")) return "fas fa-music";
-    if (fileType.includes("pdf")) return "fas fa-file-pdf";
-    if (fileType.includes("document")) return "fas fa-file-word";
-    return "fas fa-file";
+    if (fileType.startsWith("image/")) return faImage;
+    if (fileType.startsWith("video/")) return faVideo;
+    if (fileType.startsWith("audio/")) return faAudio;
+    if (fileType.includes("pdf")) return faFilePdf;
+    if (fileType.includes("document")) return faFileWord;
+    return faFile;
   };
 
   const canConvert = files.length > 0 && files.every(f => !!f.outputFormat);

@@ -1,4 +1,14 @@
-import {faCloudArrowUp, faRepeat, faTrash, faShieldHalved, faBolt, faWandMagic, faArrowLeft, faArrowRight, faPlus} from "@fortawesome/free-solid-svg-icons";
+import {
+    faCloudArrowUp, 
+    faRepeat, 
+    faTrash, 
+    faShieldHalved, 
+    faBolt, 
+    faWandMagic, 
+    faArrowLeft, 
+    faArrowRight, 
+    faPlus
+} from "@fortawesome/free-solid-svg-icons";
 
 export const icons = {
   upload: faCloudArrowUp,

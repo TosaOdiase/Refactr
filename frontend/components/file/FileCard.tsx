@@ -1,6 +1,7 @@
 import React from "react";
 import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {icons} from "../../utils/icons";
+import { useDragDrop } from "hooks/useDragDrop";
 
 export default function FileCard({
   file,
@@ -10,6 +11,9 @@ export default function FileCard({
   onFormatChange,
   onRemove,
 }) {
+  const { getFileIcon } = useDragDrop();
+  const fileIconClass = getFileIcon(file.file.type);
+
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-gray-200 p-8 w-[420px] relative">
       <button
@@ -20,7 +24,7 @@ export default function FileCard({
       </button>
       <div className="text-center mb-8">
         <div className="w-20 h-20 bg-gradient-to-br from-purple-100 to-purple-200 rounded-3xl flex items-center justify-center mx-auto mb-6">
-          <i className={`${fileIcon} text-purple-600 text-3xl`}></i>
+          <FontAwesomeIcon icon={fileIconClass} className="text-purple-600 text-3xl" />
         </div>
         <h3 className="text-xl font-bold text-gray-900 mb-2 font-inter truncate">
           {file.file.name}
