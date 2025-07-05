@@ -2,7 +2,7 @@ import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { icons } from "../../utils/icons";
 
-export default function UploadedFileActions({
+export default function UploadedFileButton({
   fileInputRef,
   handleFileSelect,
   canConvert,
@@ -19,7 +19,7 @@ export default function UploadedFileActions({
         Add More Files
       </button>
       <button
-        onClick={canConvert ? onConvert : undefined}
+        onClick={onConvert}
         disabled={!canConvert}
         className={`px-10 py-4 rounded-xl font-inter font-bold text-lg transition-all duration-200 ${
           canConvert

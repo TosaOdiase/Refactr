@@ -7,8 +7,17 @@ import {
     faWandMagic, 
     faArrowLeft, 
     faArrowRight, 
-    faPlus
+    faPlus,
+    faImage,
+    faVideo,
+    faAudio,
+    faFilePdf,
+    faFileWord,
+    faSpinner,
+    faDownload,
+    faCheck
 } from "@fortawesome/free-solid-svg-icons";
+import { faFile } from "@fortawesome/free-regular-svg-icons";
 
 export const icons = {
   upload: faCloudArrowUp,
@@ -19,5 +28,14 @@ export const icons = {
   wand: faWandMagic,
   leftArrow: faArrowLeft,
   rightArrow: faArrowRight,
-  add: faPlus
+  add: faPlus,
+  file: faFile,
+  image: faImage,
+  video: faVideo,
+  audio: faAudio,
+  pdf: faFilePdf,
+  word: faFileWord,
+  spinner: faSpinner,
+  download: faDownload,
+  check: faCheck
 };

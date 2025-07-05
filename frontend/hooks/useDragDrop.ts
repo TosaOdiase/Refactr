@@ -1,13 +1,6 @@
 import { useRef, useState } from "react";
 import type { UploadedFile } from "../types/fileTypes";
-import { faFile } from "@fortawesome/free-regular-svg-icons";
-import {
-  faImage,
-  faVideo,
-  faAudio,
-  faFilePdf,
-  faFileWord,
-} from "@fortawesome/free-solid-svg-icons";
+import { icons } from "../utils/icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   ACCEPTED_IMAGE_FORMATS,
@@ -21,6 +14,9 @@ export function useDragDrop() {
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [currentFileIndex, setCurrentFileIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
+  const [isConverting, setIsConverting] = useState(false);
+  const [convertedFiles, setConvertedFiles] = useState([]);
+  const [conversionComplete, setConversionComplete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Drag events
@@ -106,12 +102,12 @@ export function useDragDrop() {
 
   // Get icon for file type
   const getFileIcon = (fileType: string) => {
-    if (fileType.startsWith("image/")) return faImage;
-    if (fileType.startsWith("video/")) return faVideo;
-    if (fileType.startsWith("audio/")) return faAudio;
-    if (fileType.includes("pdf")) return faFilePdf;
-    if (fileType.includes("document")) return faFileWord;
-    return faFile;
+    if (fileType.startsWith("image/")) return icons.image;
+    if (fileType.startsWith("video/")) return icons.video;
+    if (fileType.startsWith("audio/")) return icons.audio;
+    if (fileType.includes("pdf")) return icons.pdf;
+    if (fileType.includes("document")) return icons.word;
+    return icons.file;
   };
 
   const canConvert = files.length > 0 && files.every((f) => !!f.outputFormat);
@@ -133,6 +129,91 @@ export function useDragDrop() {
   // Get the current file based on currentFileIndex
   const currentFile = files[currentFileIndex] || null;
 
+  const handleConvert = async () => {
+    if (!canConvert) return;
+    setIsConverting(true);
+
+    const converted: any[] = [];
+
+    for (const f of files) {
+      const formData = new FormData();
+      formData.append("files", f.file);
+      formData.append("format", f.outputFormat.toLowerCase());
+
+      // Determine route
+      const fileType = f.file.type;
+      let route = "";
+
+      if (fileType.startsWith("image/")) {
+        route = "image";
+      } else if (
+        fileType.startsWith("application/") ||
+        fileType.includes("document") ||
+        fileType === "application/pdf"
+      ) {
+        route = "document";
+      } else {
+        alert(`Unsupported file type: ${f.file.name}`);
+        continue;
+      }
+
+      try {
+        const res = await fetch(`http://localhost:4000/api/${route}/convert`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) throw new Error("Conversion failed");
+
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+
+        converted.push({
+          ...f,
+          convertedUrl: url,
+          convertedName: `${f.file.name.split(".")[0]}.${f.outputFormat.toLowerCase()}`,
+          convertedSize: blob.size,
+        });
+      } catch (err) {
+        console.error("Failed to convert file:", f.file.name, err);
+        alert(`Failed to convert ${f.file.name}`);
+      }
+    }
+    if (converted.length === 0) {
+        // If no files converted, redirect to homepage
+        window.location.href = "/";
+        return;
+    }
+    setConvertedFiles(converted);
+    setConversionComplete(true);
+    setIsConverting(false);
+  };
+
+  const downloadFile = (file) => {
+    const link = document.createElement("a");
+    link.href = file.convertedUrl;
+    link.download = file.convertedName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadAll = () => {
+    convertedFiles.forEach((file) => {
+      setTimeout(() => downloadFile(file), 100);
+    });
+  };
+
+  const startOver = () => {
+    setFiles([]);
+    setConvertedFiles([]);
+    setConversionComplete(false);
+    setCurrentFileIndex(0);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   return {
     files,
     setFiles,
@@ -152,5 +233,13 @@ export function useDragDrop() {
     updateOutputFormat,
     canConvert,
     currentFile,
+    handleConvert,
+    convertedFiles,
+    isConverting,
+    conversionComplete,
+    downloadFile,
+    downloadAll,
+    startOver,
   };
 }
+

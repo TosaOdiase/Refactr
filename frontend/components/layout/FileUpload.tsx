@@ -2,14 +2,16 @@
 import React from "react";
 import { useDragDrop } from "hooks/useDragDrop";
 import FileProgressDots from "components/file/FileProgressDots";
-import FileUploadActions from "components/file/UploadedFileActions";
+import UploadedFileButton from "components/file/UploadedFileButton";
 import FileDropzone from "components/file/FileDropZone";
 import AnimatedFileCard from "components/file/AnimatedFileCard";
 import { useFileAnimation } from "hooks/useFileAnimation";
 import { AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {icons} from "../../utils/icons";
-
+import { icons } from "../../utils/icons";
+import ConversionPending from "components/file/ConversionPending";
+import ConversionComplete from "components/file/ConversionComplete";
+import ConvertedFileButton from "components/file/ConvertedFileButton";
 
 export default function FileUpload() {
   const {
@@ -31,6 +33,13 @@ export default function FileUpload() {
     updateOutputFormat,
     canConvert,
     currentFile,
+    handleConvert,
+    convertedFiles,
+    isConverting,
+    conversionComplete,
+    downloadFile,
+    downloadAll,
+    startOver,
   } = useDragDrop();
 
   const {
@@ -41,7 +50,7 @@ export default function FileUpload() {
 
   return (
     <>
-      {files.length === 0 ? (
+      {files.length === 0 && !isConverting && !conversionComplete ? (
         <FileDropzone
           fileInputRef={fileInputRef}
           handleFileSelect={handleFileSelect}
@@ -50,11 +59,21 @@ export default function FileUpload() {
           handleDrop={handleDrop}
           isDragging={isDragging}
         />
+      ) : isConverting ? (
+        <ConversionPending files={files} />
+      ) : conversionComplete ? (
+        <div className="space-y-8">
+          <ConversionComplete
+            convertedFiles={convertedFiles}
+            getFileIcon={getFileIcon}
+            downloadFile={downloadFile}
+          />
+          <ConvertedFileButton downloadAll={downloadAll} startOver={startOver} />
+        </div>
       ) : (
         <div className="space-y-8">
           {/* File Cards Navigation */}
           <div className="flex items-center justify-center gap-6 mb-8 relative min-h-[440px]">
-
             {/* Left arrow button*/}
             <button
               onClick={handlePrev}
@@ -66,20 +85,20 @@ export default function FileUpload() {
 
             {/* File Card with sliding animation */}
             <AnimatePresence mode="wait" initial={false}>
-                <AnimatedFileCard
-                    key={currentFile?.id}
-                    file={currentFile}
-                    direction={direction}
-                    fileIcon={getFileIcon(currentFile.file.type)}
-                    outputFormat={currentFile.outputFormat}
-                    availableFormats={getAvailableFormats(currentFile.file.type, currentFile.file.name)}
-                    onRemove={() => removeFile(currentFileIndex)}
-                    onFormatChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
-                    updateOutputFormat(currentFileIndex, e.target.value)
-                    }
-                />
+              <AnimatedFileCard
+                key={currentFile?.id}
+                file={currentFile}
+                direction={direction}
+                fileIcon={getFileIcon(currentFile.file.type)}
+                outputFormat={currentFile.outputFormat}
+                availableFormats={getAvailableFormats(currentFile.file.type, currentFile.file.name)}
+                onRemove={() => removeFile(currentFileIndex)}
+                onFormatChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                  updateOutputFormat(currentFileIndex, e.target.value)
+                }
+              />
             </AnimatePresence>
-            
+
             {/* Right arrow button */}
             <button
               onClick={handleNext}
@@ -98,12 +117,12 @@ export default function FileUpload() {
           />
 
           {/* Action Buttons */}
-          <FileUploadActions
+          <UploadedFileButton
             fileInputRef={fileInputRef}
             handleFileSelect={handleFileSelect}
             canConvert={canConvert}
             files={files}
-            onConvert={() => console.log("Converting files...")}
+            onConvert={handleConvert}
           />
         </div>
       )}
