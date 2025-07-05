@@ -10,7 +10,6 @@ import {
 } from "../utils/constants";
 
 export function useDragDrop() {
-  // Main file state
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [currentFileIndex, setCurrentFileIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -19,7 +18,6 @@ export function useDragDrop() {
   const [conversionComplete, setConversionComplete] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Drag events
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(true);
@@ -55,7 +53,6 @@ export function useDragDrop() {
     }
   };
 
-  // File input change
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(e.target.files || []);
     const newFiles = selectedFiles.map((file) => ({
@@ -70,10 +67,8 @@ export function useDragDrop() {
     }
   };
 
-  // Get available formats based on file type (using backend-accepted formats)
   const getAvailableFormats = (fileType: string, fileName?: string) => {
     if (fileType.startsWith("image/")) {
-      // Get the extension of the uploaded file (e.g., "png")
       const ext = fileName?.split(".").pop()?.toLowerCase();
       return [...ACCEPTED_IMAGE_FORMATS, 'pdf']
         .filter(f => f !== ext)
@@ -90,24 +85,27 @@ export function useDragDrop() {
     return [...ACCEPTED_DOC_FORMATS].map(f => f.toUpperCase());
   };
 
-  // Get icon for file type
   const getFileIcon = (fileType: string) => {
     if (fileType.startsWith("image/")) return icons.image;
     if (fileType.startsWith("video/")) return icons.video;
     if (fileType.startsWith("audio/")) return icons.audio;
     if (fileType.includes("pdf")) return icons.pdf;
-    if (fileType.includes("document")) return icons.word;
+    if (
+      fileType.includes("msword") ||
+      fileType.includes("docx") ||
+      fileType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    ) {
+      return icons.word;
+    }
     return icons.file;
   };
 
   const canConvert = files.length > 0 && files.every((f) => !!f.outputFormat);
 
-  // Function to open the file dialog
   const openFileDialog = () => {
     fileInputRef.current?.click();
   };
 
-  // Update output format for a file at a given index
   const updateOutputFormat = (index: number, format: string) => {
     setFiles((prevFiles) =>
       prevFiles.map((file, i) =>
@@ -116,7 +114,6 @@ export function useDragDrop() {
     );
   };
 
-  // Get the current file based on currentFileIndex
   const currentFile = files[currentFileIndex] || null;
 
   const handleConvert = async () => {
@@ -142,7 +139,6 @@ export function useDragDrop() {
         continue;
       }
 
-
       try {
         const res = await fetch(`http://localhost:4000/api/${route}/convert`, {
           method: "POST",
@@ -165,13 +161,12 @@ export function useDragDrop() {
         alert(`Failed to convert ${f.file.name}`);
       }
     }
-    // Reset conversion state
+
     setIsConverting(false);
-    
+
     if (converted.length === 0) {
-        // If no files converted, redirect to homepage
-        window.location.href = "/";
-        return;
+      window.location.href = "/";
+      return;
     }
     setConvertedFiles(converted);
     setConversionComplete(true);
@@ -184,15 +179,18 @@ export function useDragDrop() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+
+    setTimeout(() => URL.revokeObjectURL(file.convertedUrl), 1000);
   };
 
   const downloadAll = () => {
-    convertedFiles.forEach((file) => {
-      setTimeout(() => downloadFile(file), 100);
+    convertedFiles.forEach((file, index) => {
+      setTimeout(() => downloadFile(file), index * 300); // stagger downloads
     });
   };
 
   const startOver = () => {
+    convertedFiles.forEach(file => URL.revokeObjectURL(file.convertedUrl)); // cleanup
     setFiles([]);
     setConvertedFiles([]);
     setConversionComplete(false);
@@ -230,4 +228,3 @@ export function useDragDrop() {
     startOver,
   };
 }
-

@@ -1,11 +1,12 @@
 import { motion } from "framer-motion";
 import FileCard from "./FileCard";
 import { UploadedFile } from "types/fileTypes";
+import { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 
 interface AnimatedFileCardProps {
   file: UploadedFile;
   direction: number;
-  fileIcon: string;
+  fileIcon: IconDefinition;
   outputFormat: string;
   availableFormats: string[];
   onRemove: () => void;
