@@ -5,8 +5,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   ACCEPTED_IMAGE_FORMATS,
   ACCEPTED_DOC_FORMATS,
-  ACCEPTED_VIDEO_FORMATS,
-  ACCEPTED_AUDIO_FORMATS,
+  AllowedDocFormat,
+  AllowedImageFormat,
 } from "../utils/constants";
 
 export function useDragDrop() {
@@ -75,17 +75,7 @@ export function useDragDrop() {
     if (fileType.startsWith("image/")) {
       // Get the extension of the uploaded file (e.g., "png")
       const ext = fileName?.split(".").pop()?.toLowerCase();
-      return [...ACCEPTED_IMAGE_FORMATS]
-        .filter(f => f !== ext)
-        .map(f => f.toUpperCase());
-    } else if (fileType.startsWith("video/")) {
-      const ext = fileName?.split(".").pop()?.toLowerCase();
-      return [...ACCEPTED_VIDEO_FORMATS]
-        .filter(f => f !== ext)
-        .map(f => f.toUpperCase());
-    } else if (fileType.startsWith("audio/")) {
-      const ext = fileName?.split(".").pop()?.toLowerCase();
-      return [...ACCEPTED_AUDIO_FORMATS]
+      return [...ACCEPTED_IMAGE_FORMATS, 'pdf']
         .filter(f => f !== ext)
         .map(f => f.toUpperCase());
     } else if (
@@ -93,7 +83,7 @@ export function useDragDrop() {
       fileType.includes("document")
     ) {
       const ext = fileName?.split(".").pop()?.toLowerCase();
-      return [...ACCEPTED_DOC_FORMATS]
+      return [...ACCEPTED_DOC_FORMATS, 'png', 'jpeg', 'jpg']
         .filter(f => f !== ext)
         .map(f => f.toUpperCase());
     }
@@ -140,22 +130,18 @@ export function useDragDrop() {
       formData.append("files", f.file);
       formData.append("format", f.outputFormat.toLowerCase());
 
-      // Determine route
-      const fileType = f.file.type;
-      let route = "";
+      let route = '';
+      const format = f.outputFormat.toLowerCase();
 
-      if (fileType.startsWith("image/")) {
-        route = "image";
-      } else if (
-        fileType.startsWith("application/") ||
-        fileType.includes("document") ||
-        fileType === "application/pdf"
-      ) {
-        route = "document";
+      if (ACCEPTED_IMAGE_FORMATS.includes(format as AllowedImageFormat)) {
+        route = 'image';
+      } else if (ACCEPTED_DOC_FORMATS.includes(format as AllowedDocFormat)) {
+        route = 'document';
       } else {
-        alert(`Unsupported file type: ${f.file.name}`);
+        alert(`Unsupported format for ${f.file.name}`);
         continue;
       }
+
 
       try {
         const res = await fetch(`http://localhost:4000/api/${route}/convert`, {
@@ -179,6 +165,9 @@ export function useDragDrop() {
         alert(`Failed to convert ${f.file.name}`);
       }
     }
+    // Reset conversion state
+    setIsConverting(false);
+    
     if (converted.length === 0) {
         // If no files converted, redirect to homepage
         window.location.href = "/";
@@ -186,7 +175,6 @@ export function useDragDrop() {
     }
     setConvertedFiles(converted);
     setConversionComplete(true);
-    setIsConverting(false);
   };
 
   const downloadFile = (file) => {
