@@ -22,25 +22,25 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-8">
           <button
             onClick={() => scrollToSection("features")}
-            className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium transition-colors duration-200 px-3"
+            className="text-gray-600 hover:text-gray-900 font-inter text-sm font-medium transition-colors duration-200"
           >
             Features
           </button>
           <button
             onClick={() => scrollToSection("testimonials")}
-            className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium transition-colors duration-200 px-3"
+            className="text-gray-600 hover:text-gray-900 font-inter text-sm font-medium transition-colors duration-200"
           >
             Testimonials
           </button>
           <button
             onClick={() => scrollToSection("faq")}
-            className="text-gray-600 hover:text-gray-900 font-inter text-md font-medium transition-colors duration-200 px-3"
+            className="text-gray-600 hover:text-gray-900 font-inter text-sm font-medium transition-colors duration-200"
           >
             FAQ
           </button>
         </nav>
 
-        <button className="bg-gradient-to-r from-purple-600 to-purple-700 text-white px-6 py-2.5 rounded-xl font-inter text-sm font-medium hover:from-purple-700 hover:to-purple-800 transition-all duration-200 shadow-lg shadow-purple-200">
+        <button className="bg-black text-white px-6 py-2.5 rounded-xl font-inter text-sm font-medium hover:bg-gray-900 transition-all duration-200 shadow-lg shadow-gray-300">
           Get Started
         </button>
       </div>
