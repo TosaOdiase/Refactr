@@ -1,13 +1,10 @@
 import ffmpeg from 'fluent-ffmpeg';
+import ffmpegInstaller from '@ffmpeg-installer/ffmpeg';
 import path from 'path';
 import { AllowedAudioFormat } from '../../utils/constants';
 
-/**
- * Converts an audio file to another format using FFmpeg.
- * @param inputPath - Path to the original audio file
- * @param format - Desired output format
- * @returns - Path to the converted audio file
- */
+ffmpeg.setFfmpegPath(ffmpegInstaller.path);
+
 export function convertAudioToAudio(inputPath: string, format: AllowedAudioFormat): Promise<string> {
   const { dir, name } = path.parse(inputPath);
   const outputPath = path.join(dir, `${name}_converted.${format}`);
@@ -15,11 +12,15 @@ export function convertAudioToAudio(inputPath: string, format: AllowedAudioForma
   return new Promise((resolve, reject) => {
     ffmpeg(inputPath)
       .toFormat(format)
+      .on('start', command => console.log('FFmpeg command:', command))
       .on('end', () => {
         console.log(`✅ Audio converted: ${inputPath} → ${outputPath}`);
         resolve(outputPath);
       })
-      .on('error', (err) => reject(new Error(`FFmpeg audio conversion failed: ${err.message}`)))
+      .on('error', (err) => {
+        console.error('❌ FFmpeg error:', err);
+        reject(new Error(`FFmpeg audio conversion failed: ${err.message}`));
+      })
       .save(outputPath);
   });
 }
