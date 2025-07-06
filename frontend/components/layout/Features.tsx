@@ -16,7 +16,10 @@ export default function Features(){
         <section id="features" className="py-20">
             <div className="text-center mb-16">
               <h2 className="text-4xl font-bold text-gray-900 mb-6 font-inter drop-shadow-sm">
-                Why Choose Refactr?
+                Why Choose{" "}
+                <span className="bg-gradient-to-r from-purple-500 to-purple-600 text-transparent bg-clip-text drop-shadow-lg">
+                  Refactr?
+                </span>
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto font-inter leading-relaxed">
                 Experience the fastest, most secure way to convert your files.
