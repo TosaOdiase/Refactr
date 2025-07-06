@@ -17,7 +17,11 @@ export default function Testimonials() {
           <div className="max-w-6xl mx-auto px-6">
             <div className="text-center mb-16">
               <h2 className="text-4xl font-bold text-gray-900 mb-6 font-inter drop-shadow-sm">
-                Loved by Thousands of Users
+                Loved by{" "}
+                <span className="bg-purple-200 px-2 py-1 rounded-lg font-medium text-gray-900 drop-shadow-sm">
+                  Thousands
+                </span>{" "}
+                of Users
               </h2>
               <p className="text-xl text-gray-600 max-w-3xl mx-auto font-inter leading-relaxed">
                 See what our users are saying about their experience with
