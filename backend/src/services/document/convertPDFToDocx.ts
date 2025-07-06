@@ -12,7 +12,6 @@ export async function convertPdfToDocx(pdfPath: string): Promise<string> {
   if (!fs.existsSync(pdfPath)) {
     throw new Error(`PDF file not found: ${pdfPath}`);
   }
-
   const { dir, name } = path.parse(pdfPath);
   const outputPath = path.join(dir, `${name}.docx`);
 
