@@ -135,5 +135,6 @@ dist
 .yarn/install-state.gz
 .pnp.*
 
-# ignore backend trained data for tesseract
-backend/eng.traineddata
+# Ignore Tesseract traineddata in backend
+/backend/*.traineddata
+
