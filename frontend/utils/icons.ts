@@ -15,7 +15,13 @@ import {
     faFileWord,
     faSpinner,
     faDownload,
-    faCheck
+    faCheck,
+    faStar,
+    faChevronUp,
+    faChevronDown,
+    faLayerGroup,
+    faMobileScreen,
+    faDownLeftAndUpRightToCenter
 } from "@fortawesome/free-solid-svg-icons";
 import { faFile } from "@fortawesome/free-regular-svg-icons";
 
@@ -37,5 +43,11 @@ export const icons = {
   word: faFileWord,
   spinner: faSpinner,
   download: faDownload,
-  check: faCheck
+  check: faCheck,
+  star: faStar,
+  chevronUp: faChevronUp,
+  chevronDown: faChevronDown,
+  stack: faLayerGroup,
+  phone: faMobileScreen,
+  compress: faDownLeftAndUpRightToCenter
 };

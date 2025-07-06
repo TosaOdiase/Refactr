@@ -216,6 +216,13 @@ export function useDragDrop() {
     }
   };
 
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return {
     files,
     setFiles,
@@ -242,5 +249,6 @@ export function useDragDrop() {
     downloadFile,
     downloadAll,
     startOver,
+    scrollToSection,
   };
 }
